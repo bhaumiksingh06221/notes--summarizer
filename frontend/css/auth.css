@@ -1,6 +1,6 @@
 .auth-page {
   min-height: 100vh;
-  background-color: #090d1b;
+  background-color: #09090b;
 }
 
 .auth-navbar {
@@ -8,7 +8,8 @@
   z-index: 1;
   height: 72px;
   padding: 0 28px;
-  background: rgba(9, 13, 27, 0.76);
+  background: rgba(9, 9, 11, 0.86);
+  border-bottom: 1px solid #27272a;
 }
 
 .auth-navbar .container {
@@ -43,15 +44,15 @@
   width: min(100%, 448px);
   padding: 38px 40px 30px;
   overflow: hidden;
-  border: 1px solid rgba(174, 190, 232, 0.16);
-  border-radius: 24px;
+  border: 1px solid #27272a;
+  border-radius: 18px;
   background:
-    radial-gradient(ellipse at 50% -18%, rgba(81, 92, 219, 0.19), transparent 55%),
-    rgba(16, 21, 39, 0.94);
-  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.43), 0 0 50px rgba(79, 70, 229, 0.08);
+    radial-gradient(ellipse at 50% -18%, rgba(99, 102, 241, 0.14), transparent 55%),
+    #111115;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
   text-align: center;
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .auth-brand-mark {

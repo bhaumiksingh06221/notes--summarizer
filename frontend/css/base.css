@@ -8,19 +8,19 @@
   /* --------------------------------------------------------------------------
      1. Color Palette & Surfaces
      -------------------------------------------------------------------------- */
-  --bg-dark: #070B19;
-  --bg-darker: #040711;
-  --bg-deep: #0a0f24;
-  --bg-surface: #0e1630;
+  --bg-dark: #09090b;
+  --bg-darker: #050507;
+  --bg-deep: #0c0c10;
+  --bg-surface: #111115;
   
   /* Primary & Accent Gradients */
-  --primary-start: #2563eb;
-  --primary-end: #1d4ed8;
-  --gradient-primary: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
-  --gradient-primary-hover: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  --primary-start: #6366f1;
+  --primary-end: #a855f7;
+  --gradient-primary: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+  --gradient-primary-hover: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
   --gradient-cyan: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-  --gradient-text: #f8fafc;
-  --gradient-purple-text: #93c5fd;
+  --gradient-text: #fafafa;
+  --gradient-purple-text: #a5b4fc;
   
   /* Accents */
   --accent-cyan: #38bdf8;
@@ -31,43 +31,43 @@
   --accent-rose: #f43f5e;
 
   /* Typography Colors */
-  --text-main: #f8fafc;
-  --text-secondary: #e2e8f0;
-  --text-muted: #94a3b8;
-  --text-faint: #64748b;
-  --text-inverse: #070b19;
+  --text-main: #fafafa;
+  --text-secondary: #e4e4e7;
+  --text-muted: #a1a1aa;
+  --text-faint: #71717a;
+  --text-inverse: #09090b;
 
   /* --------------------------------------------------------------------------
-     2. Glassmorphism System Tokens
+     2. Obsidian Surface & Border Tokens
      -------------------------------------------------------------------------- */
-  /* Semi-transparent Background Tones */
-  --glass-bg-subtle: rgba(15, 23, 42, 0.45);
-  --glass-bg-card: rgba(15, 23, 42, 0.65);
-  --glass-bg-card-hover: rgba(22, 33, 62, 0.82);
-  --glass-bg-panel: rgba(13, 20, 42, 0.72);
-  --glass-bg-panel-hover: rgba(20, 31, 64, 0.82);
-  --glass-bg-elevated: rgba(20, 30, 60, 0.85);
-  --glass-bg-nav: rgba(10, 16, 35, 0.82);
-  --glass-bg-modal: rgba(13, 20, 39, 0.94);
-  --glass-bg-input: rgba(15, 23, 42, 0.6);
-  --glass-bg-input-focus: rgba(18, 28, 54, 0.85);
-  --glass-bg-badge: rgba(255, 255, 255, 0.06);
+  /* Matte Obsidian Surfaces */
+  --glass-bg-subtle: rgba(17, 17, 21, 0.72);
+  --glass-bg-card: #111115;
+  --glass-bg-card-hover: #18181d;
+  --glass-bg-panel: #111115;
+  --glass-bg-panel-hover: #18181d;
+  --glass-bg-elevated: #16161b;
+  --glass-bg-nav: rgba(9, 9, 11, 0.86);
+  --glass-bg-modal: rgba(17, 17, 21, 0.96);
+  --glass-bg-input: #0c0c10;
+  --glass-bg-input-focus: #141419;
+  --glass-bg-badge: rgba(255, 255, 255, 0.05);
 
   /* Blur Filters */
   --glass-blur-sm: 8px;
-  --glass-blur-md: 14px;
-  --glass-blur-lg: 20px;
-  --glass-blur-xl: 28px;
-  --glass-backdrop-filter: blur(16px) saturate(180%);
-  --glass-backdrop-filter-subtle: blur(10px) saturate(150%);
-  --glass-backdrop-filter-heavy: blur(24px) saturate(190%);
+  --glass-blur-md: 12px;
+  --glass-blur-lg: 18px;
+  --glass-blur-xl: 24px;
+  --glass-backdrop-filter: blur(14px) saturate(140%);
+  --glass-backdrop-filter-subtle: blur(8px) saturate(130%);
+  --glass-backdrop-filter-heavy: blur(20px) saturate(160%);
 
-  /* Subtle Borders */
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-light: rgba(255, 255, 255, 0.14);
-  --border-glow: rgba(99, 102, 241, 0.35);
-  --border-glow-active: rgba(99, 102, 241, 0.6);
-  --border-cyan: rgba(56, 189, 248, 0.3);
+  /* Crisp 1px Hairline Borders */
+  --border-subtle: #27272a;
+  --border-light: #3f3f46;
+  --border-glow: rgba(99, 102, 241, 0.45);
+  --border-glow-active: rgba(168, 85, 247, 0.65);
+  --border-cyan: rgba(56, 189, 248, 0.32);
   --border-cyan-active: rgba(56, 189, 248, 0.6);
 
   --glass-border: 1px solid var(--border-subtle);

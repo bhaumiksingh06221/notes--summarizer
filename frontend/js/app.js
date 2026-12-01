@@ -55,6 +55,7 @@ function bootApp() {
   initOfflineState();
   syncUserProfileUI();
   initAiAssistantWidget();
+  initCommandPalette();
   if (window.location.hash === "#assistant") {
     setTimeout(() => window.openAiAssistant(), 250);
   }
@@ -64,6 +65,106 @@ function bootApp() {
       renderNotifications();
     });
   }
+}
+
+function initCommandPalette() {
+  if (document.getElementById("obsidian-cmdk-overlay")) return;
+
+  const commands = [
+    { label: "Dashboard", hint: "Overview", href: "dashboard.html" },
+    { label: "AI Notes Summarizer", hint: "Summarize", href: "notes.html" },
+    { label: "Active Recall Flashcards", hint: "Study", href: "flashcards.html" },
+    { label: "Comprehensive Quiz", hint: "Test", href: "quiz.html" },
+    { label: "AI Mind Map", hint: "Visualize", href: "mindmap.html" },
+    { label: "Full Study Library", hint: "Vault", href: "library.html" },
+    { label: "Student Profile & Settings", hint: "Account", href: "profile.html" },
+    { label: "Help & Documentation", hint: "FAQ", href: "help.html" },
+    { label: "Open AI Study Assistant", hint: "Tutor", action: () => window.openAiAssistant && window.openAiAssistant() },
+  ];
+
+  const navActions = document.querySelector(".app-navbar .nav-actions");
+  if (navActions && !navActions.querySelector(".cmdk-trigger-btn")) {
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.className = "cmdk-trigger-btn nav-hide-xs";
+    trigger.setAttribute("aria-label", "Open quick command palette");
+    trigger.innerHTML = `<span>Search</span><kbd class="cmdk-kbd">⌘K</kbd>`;
+    trigger.addEventListener("click", () => openPalette());
+    navActions.prepend(trigger);
+  }
+
+  const overlay = document.createElement("div");
+  overlay.id = "obsidian-cmdk-overlay";
+  overlay.className = "cmdk-overlay";
+  overlay.innerHTML = `
+    <div class="cmdk-modal" role="dialog" aria-modal="true" aria-label="Quick navigation">
+      <div class="cmdk-input-wrap">
+        <span style="color: var(--text-faint);">⌘</span>
+        <input id="obsidian-cmdk-input" class="cmdk-input" type="text" placeholder="Jump to notes, flashcards, quiz, mind map..." autocomplete="off" />
+        <kbd class="cmdk-kbd">ESC</kbd>
+      </div>
+      <div id="obsidian-cmdk-list" class="cmdk-list"></div>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+
+  const input = document.getElementById("obsidian-cmdk-input");
+  const list = document.getElementById("obsidian-cmdk-list");
+
+  function renderList(filter = "") {
+    const q = filter.trim().toLowerCase();
+    const matched = commands.filter((c) => c.label.toLowerCase().includes(q) || c.hint.toLowerCase().includes(q));
+    list.innerHTML = "";
+    if (!matched.length) {
+      list.innerHTML = `<div style="padding:16px;text-align:center;color:var(--text-faint);font-size:0.85rem;">No matching commands</div>`;
+      return;
+    }
+    matched.forEach((cmd, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = idx === 0 ? "cmdk-item active" : "cmdk-item";
+      btn.innerHTML = `<span>${cmd.label}</span><span class="cmdk-item-hint">${cmd.hint}</span>`;
+      btn.addEventListener("click", () => {
+        closePalette();
+        if (cmd.action) cmd.action();
+        else if (cmd.href) window.location.href = cmd.href;
+      });
+      list.appendChild(btn);
+    });
+  }
+
+  function openPalette() {
+    renderList("");
+    overlay.classList.add("open");
+    input.value = "";
+    setTimeout(() => input.focus(), 20);
+  }
+
+  function closePalette() {
+    overlay.classList.remove("open");
+  }
+
+  input.addEventListener("input", () => renderList(input.value));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const first = list.querySelector(".cmdk-item");
+      if (first) first.click();
+    } else if (e.key === "Escape") {
+      closePalette();
+    }
+  });
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay) closePalette();
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      if (overlay.classList.contains("open")) closePalette();
+      else openPalette();
+    } else if (e.key === "Escape" && overlay.classList.contains("open")) {
+      closePalette();
+    }
+  });
 }
 
 if (document.readyState === "loading") {
