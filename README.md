@@ -1,119 +1,202 @@
-# CogniStudy AI - Smart AI Study Assistant
+<div align="center">
 
-Multipage academic web application and typed Node.js/Express backend built with TypeScript, Vite, and the official `@google/genai` SDK.
+<img src="./docs/assets/banner.jpg" alt="CogniStudy AI — Smart AI Study Assistant" width="100%" />
+
+<br />
+
+# CogniStudy AI — Smart AI Study Assistant
+
+**Transform lengthy lecture notes into structured summaries, active-recall flashcards, self-testing quizzes, and visual mind maps powered by Google Gemini.**
+
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js_20%2F22-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)](https://expressjs.com/)
+[![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
+[![Google Gemini](https://img.shields.io/badge/Google_Gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+[![Supabase](https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white)](https://supabase.com/)
+
+[Features](#-key-features) • [Architecture](#-architecture) • [Quick Start](#-quick-start) • [API Reference](#-api-reference) • [Scripts & Verification](#-scripts--verification)
+
+</div>
 
 ---
 
-## 1. Quick Start & Local Development
+## ✨ Key Features
+
+| Feature | What It Does |
+| :--- | :--- |
+| 📝 **AI Notes Summarizer** | Converts raw lecture text (20–25,000 chars) into clean, structured study notes via `@google/genai`. |
+| 🃏 **Active-Recall Flashcards** | Generates interactive question-and-answer flashcard decks tailored to your study material. |
+| 🧠 **AI Quiz Generator** | Builds self-testing quizzes to check comprehension and reinforce weak areas. |
+| 🕸️ **Visual Mind Maps** | Maps key concepts and relationships into structured mind-map nodes. |
+| 🤖 **CogniStudy AI Tutor** | Context-aware AI chat assistant (`Explain Simply`, `Summarize Notes`, `Practice Questions`). |
+| 📚 **Study Vault & Dashboard** | Save, favorite, filter, and track study items, recent activity, and notifications across sessions. |
+
+---
+
+## 🏗 Architecture
+
+CogniStudy AI pairs a multi-page **Vite** frontend with a typed **Express + TypeScript** backend, server-side **Gemini AI** integration, and a pluggable **Repository** layer with automatic fallback.
+
+```mermaid
+flowchart LR
+    UI["Multi-Page Frontend<br/>(Dashboard · Notes · Flashcards · Quiz · Mind Map)"] --> API["Express + TypeScript API<br/>(Security Headers · Rate Limiter)"]
+    API --> AI["GeminiStudyAi<br/>(@google/genai SDK)"]
+    API --> REPO{"Repository Layer"}
+    REPO -->|Primary| SUPA[("Supabase<br/>PostgreSQL")]
+    REPO -->|Fallback| SQLITE[("SQLite<br/>Local Persistent")]
+    REPO -->|Dev / Test| MEM[("In-Memory<br/>Store")]
+```
+
+### Security & Storage Highlights
+- **Server-Side AI Key**: `GEMINI_API_KEY` stays strictly on the server and is never bundled or exposed to the browser.
+- **Auth & Rate Limiting**: Passwords use salted `scrypt` hashing with timing-safe comparison, protected by `authLimiter` and `aiLimiter` middleware plus 1 MB JSON payload limits.
+- **Zero-Config Fallback**: Automatically uses Supabase when configured, falls back to local SQLite persistence, or runs in-memory (`STORAGE_TYPE=in-memory`).
+
+---
+
+## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 20 or 22 LTS (Node 22 LTS recommended)
-- npm v10+
+- **Node.js** 20 or 22 LTS (Node 22 recommended)
+- **npm** v10+
 
-### Setup
-1. Clone the repository and install dependencies:
-   ```bash
-   npm install
-   ```
-2. Copy environment configuration:
-   ```bash
-   cp .env.example .env
-   ```
-   Add your Gemini API key if you want live AI summarization and flashcard generation. Keep `.env` private (it is git-ignored). Without an API key, all client pages and study tools remain accessible, while summary generation returns `503 GEMINI_NOT_CONFIGURED`.
-3. Start the application:
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:3000`. In development, Express runs on port 3000 and mounts Vite's multi-page dev middleware, serving both the front-end pages and `/api/*` endpoints on the same origin.
+### 1. Clone & Install
+```bash
+git clone https://github.com/bhaumiksingh06221/notes--summarizer.git
+cd notes--summarizer
+npm install
+```
 
-### Other Run Modes
-- **Separate Terminals**:
-  - API only: `npm run dev:api` (runs on `http://127.0.0.1:5000`)
-  - Web only: `npm run dev:web` (runs Vite dev on `http://localhost:3000` with `/api` proxying to `5000`)
-- **Production Build & Preview**:
+### 2. Configure Environment
+```bash
+cp .env.example .env
+```
+Add your `GEMINI_API_KEY` inside `.env` for live AI generation (without a key, the UI and study vault still work, while AI endpoints return `503 GEMINI_NOT_CONFIGURED`).
+
+<details>
+<summary>⚙️ Environment Variables Reference</summary>
+
+| Variable | Default | Description |
+| :--- | :--- | :--- |
+| `PORT` | `3000` | Server port |
+| `HOST` | `0.0.0.0` | Bind host |
+| `GEMINI_API_KEY` | — | Google Gemini API key (server-side only) |
+| `GEMINI_MODEL` | — | Optional Gemini model override |
+| `STORAGE_TYPE` | `supabase` | `supabase`, `sqlite`, or `in-memory` |
+| `DATABASE_PATH` | — | Custom SQLite database file path |
+| `SUPABASE_URL` | — | Supabase project URL |
+| `SUPABASE_SERVICE_ROLE_KEY` | — | Supabase service role key |
+
+</details>
+
+### 3. Run Locally
+```bash
+npm run dev
+```
+Open **`http://localhost:3000`** — Express serves both the Vite multi-page frontend and `/api/*` endpoints on the same origin.
+
+<details>
+<summary>🛠️ Separate Terminal & Production Run Modes</summary>
+
+- **API only** (`http://127.0.0.1:5000`):
+  ```bash
+  npm run dev:api
+  ```
+- **Web only** (`http://localhost:3000` with `/api` proxy):
+  ```bash
+  npm run dev:web
+  ```
+- **Production Build & Start**:
   ```bash
   npm run build
   npm start
   ```
-  The server serves compiled static pages from `dist/` and handles `/api/*` routes.
+
+</details>
 
 ---
 
-## 2. API Endpoints
+## 📡 API Reference
 
-All responses are JSON (except `204 No Content` for successful deletions). Standard error responses follow `{ "error": "string", "code": "ERROR_CODE" }`.
+All responses return JSON (`204 No Content` on successful deletions). Errors follow `{ "error": "string", "code": "ERROR_CODE" }`.
 
-| Method | Path | Auth Required? | Purpose |
-| :--- | :--- | :--- | :--- |
-| `GET` | `/api/health` | No | Server status, storage type, and Gemini configuration status |
-| `POST` | `/api/signup` | No | Create student account and start session |
-| `POST` | `/api/login` | No | Authenticate credentials and return session token |
+<details>
+<summary>🔐 Auth & Health Endpoints</summary>
+
+| Method | Endpoint | Auth | Purpose |
+| :--- | :--- | :---: | :--- |
+| `GET` | `/api/health` | No | Server health, active storage adapter, and Gemini status |
+| `POST` | `/api/signup` | No | Register student account and start session |
+| `POST` | `/api/login` | No | Authenticate credentials and issue session token |
+| `POST` | `/api/auth/google` | No | Google authentication |
 | `POST` | `/api/logout` | Yes | Invalidate active session token |
-| `GET` | `/api/bootstrap` | Yes | Load student profile, study items, activities, and notifications |
-| `POST` | `/api/summarize` | Yes | Generate structured summary via Gemini (accepts 20–25,000 chars) |
-| `POST` | `/api/flashcards/generate` | Yes | Synthesize active-recall flashcard deck via Gemini |
-| `GET` | `/api/items?type=all\|note\|flashcards\|quiz\|favorites` | Yes | List and filter study items |
-| `POST` | `/api/items` | Yes | Create a study item (note, flashcard deck, or quiz) |
-| `GET` | `/api/items/:id` | Yes | Retrieve a single study item |
-| `PUT` | `/api/items/:id` | Yes | Update an existing study item |
+
+</details>
+
+<details>
+<summary>✨ AI Generation Endpoints</summary>
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `POST` | `/api/summarize` · `/api/ai/summarize` | Generate structured summary from notes |
+| `POST` | `/api/flashcards/generate` · `/api/ai/flashcards` | Synthesize active-recall flashcard deck |
+| `POST` | `/api/quiz/generate` · `/api/ai/quiz` | Generate self-testing quiz questions |
+| `POST` | `/api/mindmap` · `/api/mindmap/generate` · `/api/ai/mindmap` | Generate structured concept mind map |
+| `POST` | `/api/ai/chat` | Interactive AI Tutor chat |
+| `POST` | `/api/ai/transform` | Transform or rewrite study content |
+
+</details>
+
+<details>
+<summary>📚 Study Vault, Profile & Activity Endpoints</summary>
+
+| Method | Endpoint | Auth | Purpose |
+| :--- | :--- | :---: | :--- |
+| `GET` | `/api/bootstrap` | Yes | Load profile, study items, activities, and notifications |
+| `GET` | `/api/items` | Yes | List/filter study items (`all`, `note`, `flashcards`, `quiz`, `favorites`) |
+| `POST` | `/api/items` | Yes | Save a note, flashcard deck, or quiz |
+| `GET` / `PUT` / `DELETE` | `/api/items/:id` | Yes | Read, update, or delete a study item |
 | `PATCH` | `/api/items/:id/favorite` | Yes | Toggle favorite status |
-| `DELETE` | `/api/items/:id` | Yes | Delete a study item |
-| `GET`, `PUT` | `/api/profile` | Yes | Read or update student profile |
-| `GET`, `POST` | `/api/activities` | Yes | Retrieve or log study activity |
+| `GET` / `PUT` | `/api/profile` | Yes | Read or update student profile |
+| `GET` / `POST` | `/api/activities` | Yes | List or log study activity |
 | `DELETE` | `/api/activities/:id` | Yes | Dismiss an activity record |
-| `GET` | `/api/notifications` | Yes | Retrieve student notifications |
+| `GET` | `/api/notifications` | Yes | Fetch student notifications |
 | `PATCH` | `/api/notifications/read` | Yes | Mark all notifications as read |
 
----
-
-## 3. Storage & Authentication Limitations
-
-- **No Database Configured**: As requested, no database, schema, migrations, or database credentials are included in this project.
-- **Temporary In-Memory Storage**: The development implementation (`InMemoryRepository` in `backend/src/repository/databaseRepository.ts`) stores data in Node.js server memory.
-  - **Limitations**: All student accounts, session tokens, notes, flashcards, and quiz results are lost whenever the server process restarts.
-  - **Single Instance**: Data is isolated to the single active Node.js server process and is not suitable for horizontal scaling across multiple container instances.
-- **Authentication**: Passwords are cryptographically salted and hashed using Node's `scrypt` with timing-safe comparison. However, because account storage is in-memory, accounts reset on restart.
+</details>
 
 ---
 
-## 4. Connecting Your Own Database Later
+## 📁 Project Structure
 
-All data access is strictly isolated behind the typed `Repository` interface:
+<details>
+<summary>View key directories & files</summary>
 
-1. **Repository Interface**: Located at `backend/src/repository/repository.ts`.
-2. **Current Adapter**: `backend/src/repository/databaseRepository.ts` implements `InMemoryRepository`.
-3. **Plugging In Your Database**:
-   - Create your database adapter (e.g. `PostgresRepository`, `PrismaRepository`, or `MongoRepository`) implementing `Repository`.
-   - In `backend/src/app.ts`:
-     ```ts
-     // Replace default InMemoryRepository with your database adapter:
-     const repository = options.repository ?? new YourDatabaseRepository();
-     ```
-   - No route controllers or API endpoints need modification.
+```text
+├── backend/
+│   ├── src/
+│   │   ├── middleware/     # Security headers & rate limiters
+│   │   ├── repository/     # Repository interface, Supabase, SQLite & In-Memory adapters
+│   │   ├── routes/         # AI, Auth, Items, and Profile route handlers
+│   │   ├── services/       # Gemini AI & scrypt auth services
+│   │   └── app.ts          # Express app assembly
+│   └── test/               # Auth, items, AI, profile, database & security tests
+├── frontend/               # Multi-page UI (dashboard, notes, flashcards, quiz, mindmap, library)
+├── docs/assets/            # README visual assets
+├── server.ts               # Unified dev/prod server entrypoint
+├── supabase_setup.sql      # PostgreSQL schema for Supabase
+└── vercel.json             # Vercel deployment configuration
+```
+
+</details>
 
 ---
 
-## 5. Security & Gemini AI Configuration
+## ✅ Scripts & Verification
 
-- `GEMINI_API_KEY` is read strictly from `process.env.GEMINI_API_KEY` on the server.
-- The API key is **never** sent to the client browser or exposed in frontend code bundles.
-- If the key is omitted or left as a placeholder, the app runs normally; calling `/api/summarize` returns a clear `503 GEMINI_NOT_CONFIGURED` error.
-- All request bodies are strictly limited to 1 MB and validated before processing.
-
----
-
-## 6. Verification Checks
-
-Run these commands to verify the system:
-- **TypeScript Typecheck**:
-  ```bash
-  npm run lint
-  ```
-- **Automated Test Suite**:
-  ```bash
-  npm test
-  ```
-- **Production Asset Build**:
-  ```bash
-  npm run build
-  ```
+```bash
+npm run lint    # TypeScript typecheck (tsc --noEmit)
+npm test        # Run backend test suite (auth, items, ai, profile, database, security)
+npm run build   # Build production Vite bundle and copy static assets
+```
