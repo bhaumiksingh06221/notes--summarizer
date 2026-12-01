@@ -42,14 +42,14 @@ function renderRecentActivity() {
   }
 
   container.innerHTML = activities.map((act) => `
-    <div class="glass-card" style="display: flex; align-items: center; justify-content: space-between; padding: 14px 20px; margin-bottom: 10px;">
-      <div style="display: flex; align-items: center; gap: 16px;">
-        <div style="width: 40px; height: 40px; border-radius: 10px; background: rgba(99, 102, 241, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+    <div class="glass-card" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; margin-bottom: 10px;">
+      <div style="display: flex; align-items: center; gap: 14px; min-width: 0; flex: 1;">
+        <div style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 10px; background: rgba(99, 102, 241, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
           ${escapeHtml(act.icon || "📝")}
         </div>
-        <div>
-          <div style="font-weight: 600; color: #fff; font-size: 0.95rem;">${escapeHtml(act.title)}</div>
-          <div style="display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: var(--text-faint); margin-top: 2px;">
+        <div style="min-width: 0; flex: 1;">
+          <div style="font-weight: 600; color: #fff; font-size: 0.95rem; overflow-wrap: anywhere;">${escapeHtml(act.title)}</div>
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 0.8rem; color: var(--text-faint); margin-top: 2px;">
             <span>${escapeHtml(act.type)}</span>
             <span>•</span>
             <span>${escapeHtml(act.score)}</span>

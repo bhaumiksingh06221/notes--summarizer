@@ -16,7 +16,7 @@
   <!-- Reusable App Navbar -->
   <nav class="app-navbar">
     <div class="container nav-container">
-      <div style="display: flex; align-items: center; gap: 16px;">
+      <div class="nav-brand-group">
         <button id="mobile-sidebar-toggle" class="mobile-menu-toggle" aria-label="Toggle Navigation">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -57,7 +57,7 @@
       </ul>
 
       <div class="nav-actions">
-        <div class="nav-dropdown">
+        <div class="nav-dropdown nav-hide-xs">
           <button id="btn-create-nav" class="btn btn-primary btn-sm">
             <span style="font-size: 14px; font-weight: 700;">+</span> Create
           </button>
@@ -127,19 +127,19 @@
 
     <main class="main-content">
       <div style="max-width: 900px; margin: 0 auto;">
-        <div class="glass-panel" style="padding: 36px; margin-bottom: 28px; position: relative; overflow: hidden;">
-          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 24px;">
-            <div style="display: flex; align-items: center; gap: 24px;">
-              <div id="profile-avatar-circle" style="width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #a855f7); display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 800; color: #fff; box-shadow: 0 0 25px rgba(124, 58, 237, 0.4); border: 2px solid rgba(255,255,255,0.2);">
+        <div class="glass-panel panel-padded" style="padding: 36px; margin-bottom: 28px; position: relative; overflow: hidden;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+            <div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap; min-width: 0;">
+              <div id="profile-avatar-circle" style="width: 80px; height: 80px; flex-shrink: 0; border-radius: 50%; background: linear-gradient(135deg, #4f46e5, #a855f7); display: flex; align-items: center; justify-content: center; font-size: 1.85rem; font-weight: 800; color: #fff; box-shadow: 0 0 25px rgba(124, 58, 237, 0.4); border: 2px solid rgba(255,255,255,0.2);">
                 ST
               </div>
 
-              <div>
-                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 4px;">
-                  <h1 id="profile-name-text" style="font-size: 1.8rem; font-weight: 800; color: #fff;">Student</h1>
+              <div style="min-width: 0;">
+                <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 4px;">
+                  <h1 id="profile-name-text" class="page-title" style="margin-bottom: 0; font-size: clamp(1.4rem, 2.5vw, 1.8rem);">Student</h1>
                   <span class="badge badge-cyan">STUDENT</span>
                 </div>
-                <div id="profile-email-text" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 6px;">student@college.edu</div>
+                <div id="profile-email-text" style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 6px; overflow-wrap: anywhere;">student@college.edu</div>
                 <div id="profile-college-text" style="font-size: 0.85rem; color: var(--text-faint);">Your College</div>
               </div>
             </div>
@@ -152,12 +152,12 @@
           </div>
         </div>
 
-        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+        <div class="split-profile">
           <div style="display: flex; flex-direction: column; gap: 20px;">
-            <div class="glass-card" style="padding: 24px;">
+            <div class="glass-card panel-padded" style="padding: 24px;">
               <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 16px;">Student Details</h2>
               
-              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+              <div class="profile-details-grid">
                 <div>
                   <div class="form-label">Full Name</div>
                   <div class="user-name-display" style="font-size: 0.95rem; color: #fff; font-weight: 500;">Student</div>
@@ -165,7 +165,7 @@
 
                 <div>
                   <div class="form-label">Email Address</div>
-                  <div class="user-email-display" style="font-size: 0.95rem; color: #fff; font-weight: 500;">student@college.edu</div>
+                  <div class="user-email-display" style="font-size: 0.95rem; color: #fff; font-weight: 500; overflow-wrap: anywhere;">student@college.edu</div>
                 </div>
 
                 <div>
@@ -178,7 +178,7 @@
                   <div id="profile-course-text" style="font-size: 0.95rem; color: #fff; font-weight: 500;">Your course</div>
                 </div>
 
-                <div style="grid-column: span 2;">
+                <div class="span-full-row">
                   <div class="form-label">Bio / Academic Interests</div>
                   <div id="profile-bio-text" style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6;">
                     Student.
@@ -203,7 +203,7 @@
                 <span id="backend-status-badge" class="badge badge-cyan" style="font-size: 0.75rem;">Detecting...</span>
               </div>
               <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">
-                Connect your Vercel frontend to your live Render backend for Gemini 3.8 Flash AI and database sync.
+                Connect your Vercel frontend to your live Render backend for Gemini AI and database sync.
               </p>
               <div class="form-group" style="margin-bottom: 14px;">
                 <label class="form-label" for="input-backend-url" style="display:block; font-size:0.82rem; margin-bottom:6px; color:var(--text-muted);">Render Backend URL</label>
@@ -219,22 +219,22 @@
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 20px;">
-            <div class="glass-card" style="padding: 24px;">
+            <div class="glass-card panel-padded" style="padding: 24px;">
               <h3 style="font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 16px;">Study Activity</h3>
               
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-subtle);">
                 <span style="font-size: 0.9rem; color: var(--text-muted);">Saved Notes</span>
-                <span id="profile-stat-notes" style="font-weight: 700; color: #fff;">0</span>
+                <span id="profile-stat-notes" class="tabular-nums" style="font-weight: 700; color: #fff;">0</span>
               </div>
 
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-subtle);">
                 <span style="font-size: 0.9rem; color: var(--text-muted);">Flashcard Decks</span>
-                <span id="profile-stat-fc" style="font-weight: 700; color: #fff;">0</span>
+                <span id="profile-stat-fc" class="tabular-nums" style="font-weight: 700; color: #fff;">0</span>
               </div>
 
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border-subtle);">
                 <span style="font-size: 0.9rem; color: var(--text-muted);">Quizzes Completed</span>
-                <span id="profile-stat-quiz" style="font-weight: 700; color: #fff;">0</span>
+                <span id="profile-stat-quiz" class="tabular-nums" style="font-weight: 700; color: #fff;">0</span>
               </div>
 
               <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 0;">

@@ -305,28 +305,66 @@ class StudyStore {
     let response;
     try {
       response = await fetch(url, { ...options, headers });
+      if (
+        base &&
+        !path.startsWith("http") &&
+        safeGet("cogni_api_url") &&
+        (response.status === 404 || response.status === 405 || response.status >= 500 ||
+          !(response.headers.get("content-type") || "").toLowerCase().includes("application/json"))
+      ) {
+        try {
+          const sameOriginRes = await fetch(path, { ...options, headers });
+          if (sameOriginRes.ok && (sameOriginRes.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
+            safeRemove("cogni_api_url");
+            response = sameOriginRes;
+          }
+        } catch (_retryErr) {}
+      }
     } catch (networkErr) {
       // If a stale custom cogni_api_url in localStorage failed, retry against integrated same-origin /api/*
       if (base && !path.startsWith("http") && safeGet("cogni_api_url")) {
         try {
           const sameOriginRes = await fetch(path, { ...options, headers });
-          if (sameOriginRes.ok || (sameOriginRes.headers.get("content-type") || "").includes("application/json")) {
+          if (sameOriginRes.ok || (sameOriginRes.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
             safeRemove("cogni_api_url");
             response = sameOriginRes;
           }
         } catch (_retryErr) {}
       }
       if (!response) {
-        const err = new Error(`Backend API unreachable (${networkErr.message || "network error"}).`);
-        err.isBackendOffline = true;
+        const isAbort = networkErr && networkErr.name === "AbortError";
+        const err = new Error(
+          isAbort
+            ? "Request timed out while waiting for the server. Please try again."
+            : `Backend API unreachable (${networkErr.message || "network error"}).`
+        );
+        err.isBackendOffline = !isAbort;
         throw err;
       }
     }
 
     if (response.status === 204) return null;
-    const contentType = response.headers.get("content-type") || "";
-    const isJson = contentType.includes("application/json");
-    const data = isJson ? await response.json().catch(() => ({})) : {};
+    const contentType = (response.headers.get("content-type") || "").toLowerCase();
+    let isJson = contentType.includes("application/json");
+    let data = {};
+    if (isJson) {
+      data = await response.json().catch(() => null);
+      if (data === null || typeof data !== "object") {
+        isJson = false;
+        data = {};
+      }
+    } else {
+      const rawText = await response.text().catch(() => "");
+      const trimmed = rawText.trim();
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        try {
+          data = JSON.parse(trimmed);
+          isJson = true;
+        } catch (_e) {
+          isJson = false;
+        }
+      }
+    }
 
     if (response.status === 401 && PROTECTED_PAGES.has(currentPage()) && !this.isLocalToken(token)) {
       safeRemove(TOKEN_KEY);
@@ -342,6 +380,12 @@ class StudyStore {
 
     if (response.status === 405) {
       const err = new Error("Static server detected without backend API.");
+      err.isBackendOffline = true;
+      throw err;
+    }
+
+    if (response.ok && !isJson && path.startsWith("/api/")) {
+      const err = new Error("Received an invalid non-JSON response from the API endpoint. Ensure the full-stack server is active.");
       err.isBackendOffline = true;
       throw err;
     }
@@ -889,14 +933,18 @@ class StudyStore {
 
     let lastError = null;
     for (let attempt = 0; attempt < 2; attempt++) {
+      const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 25_000) : null;
       try {
         const result = await this.request("/api/ai/chat", {
           method: "POST",
-          body: payload
+          body: payload,
+          ...(controller ? { signal: controller.signal } : {})
         });
         if (result && typeof result.reply === "string" && result.reply.trim()) {
           return result.reply.trim();
         }
+        lastError = new Error("The AI assistant returned an empty reply. Please try asking again.");
       } catch (err) {
         lastError = err;
         if (err.code === "GEMINI_NOT_CONFIGURED") {
@@ -910,11 +958,13 @@ class StudyStore {
           continue;
         }
         break;
+      } finally {
+        if (timer) clearTimeout(timer);
       }
     }
 
     if (lastError && lastError.isBackendOffline) {
-      throw new Error("Could not connect to the backend AI server (/api/ai/chat). Make sure the full-stack server (`npm run dev` on port 3000 or AI Studio Deploy) is running rather than static-only hosting.");
+      throw new Error("Could not reach the backend AI service (/api/ai/chat). Please refresh or verify the app server is running.");
     }
     throw lastError || new Error("Unable to receive a response from the AI assistant. Please try again.");
   }

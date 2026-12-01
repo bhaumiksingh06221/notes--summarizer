@@ -10,8 +10,13 @@ window.openAiAssistant = function(prefillPrompt) {
     initAiAssistantWidget();
     panel = document.getElementById("ai-assistant-panel");
   }
+  const backdrop = document.getElementById("ai-assistant-backdrop");
   if (panel) {
     panel.classList.add("active");
+    if (backdrop) backdrop.classList.add("active");
+    if (window.innerWidth <= 640) {
+      document.body.classList.add("ai-sheet-open");
+    }
     if (typeof window.refreshAiContextBanner === "function") {
       window.refreshAiContextBanner();
     }
@@ -25,10 +30,18 @@ window.openAiAssistant = function(prefillPrompt) {
   }
 };
 
+window.closeAiAssistant = function() {
+  const panel = document.getElementById("ai-assistant-panel");
+  const backdrop = document.getElementById("ai-assistant-backdrop");
+  if (panel) panel.classList.remove("active");
+  if (backdrop) backdrop.classList.remove("active");
+  document.body.classList.remove("ai-sheet-open");
+};
+
 window.toggleAiAssistant = function() {
   const panel = document.getElementById("ai-assistant-panel");
   if (panel && panel.classList.contains("active")) {
-    panel.classList.remove("active");
+    window.closeAiAssistant();
   } else {
     window.openAiAssistant();
   }
@@ -177,6 +190,8 @@ function initModals() {
 }
 
 function initNavbar() {
+  ensureHeaderAssistantTrigger();
+
   const notifBtn = document.getElementById("btn-notification");
   const notifPanel = document.getElementById("panel-notification");
   if (notifBtn && notifPanel) {
@@ -300,23 +315,97 @@ function closeAllDropdowns(exceptElement = null) {
   });
 }
 
+function ensureHeaderAssistantTrigger() {
+  const nav = document.querySelector(".app-navbar");
+  if (!nav || nav.classList.contains("auth-navbar")) return;
+
+  const actions = nav.querySelector(".nav-actions");
+  const hasDesktopNavAssistant = Boolean(nav.querySelector(".nav-links .nav-link-assistant"));
+  if (!hasDesktopNavAssistant) {
+    nav.classList.add("has-header-assistant-always");
+  }
+
+  if (actions && !actions.querySelector("[data-open-assistant]")) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn-sm btn-assistant-header";
+    btn.setAttribute("data-open-assistant", "true");
+    btn.setAttribute("aria-label", "Open AI Assistant");
+    btn.setAttribute("title", "Open AI Assistant");
+    btn.innerHTML = `<span class="ai-header-sparkle" aria-hidden="true">✦</span><span class="ai-header-label-full">AI Assistant</span><span class="ai-header-label-short">AI</span>`;
+    actions.insertBefore(btn, actions.firstChild);
+  }
+}
+
 function initSidebar() {
   const toggleBtn = document.getElementById("mobile-sidebar-toggle");
   const sidebar = document.getElementById("app-sidebar");
-  if (toggleBtn && sidebar) {
-    toggleBtn.addEventListener("click", () => {
-      sidebar.classList.toggle("mobile-open");
-    });
+  if (!sidebar) return;
 
-    const mainContent = document.querySelector(".main-content");
-    if (mainContent) {
-      mainContent.addEventListener("click", () => {
-        if (sidebar.classList.contains("mobile-open")) {
-          sidebar.classList.remove("mobile-open");
-        }
-      });
+  sidebar.querySelectorAll(".sidebar-item").forEach((item) => {
+    const textParts = [];
+    item.childNodes.forEach((node) => {
+      if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+        textParts.push(node.textContent.trim());
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "sidebar-label";
+        labelSpan.textContent = node.textContent.trim();
+        item.replaceChild(labelSpan, node);
+      } else if (node.nodeType === Node.ELEMENT_NODE && node.classList.contains("sidebar-label")) {
+        textParts.push(node.textContent.trim());
+      }
+    });
+    const iconSpan = item.querySelector("span:first-child");
+    if (iconSpan && !iconSpan.classList.contains("sidebar-label")) {
+      iconSpan.classList.add("sidebar-icon");
     }
+    const labelText = textParts.join(" ").trim();
+    if (labelText && !item.getAttribute("title")) {
+      item.setAttribute("title", labelText);
+      item.setAttribute("aria-label", labelText);
+    }
+  });
+
+  let backdrop = document.getElementById("sidebar-backdrop");
+  if (!backdrop) {
+    backdrop = document.createElement("div");
+    backdrop.id = "sidebar-backdrop";
+    backdrop.className = "sidebar-backdrop";
+    sidebar.parentNode?.insertBefore(backdrop, sidebar.nextSibling);
   }
+
+  function closeMobileSidebar() {
+    sidebar.classList.remove("mobile-open");
+    backdrop.classList.remove("active");
+    if (toggleBtn) toggleBtn.setAttribute("aria-expanded", "false");
+  }
+
+  if (toggleBtn) {
+    toggleBtn.setAttribute("aria-expanded", "false");
+    toggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const willOpen = !sidebar.classList.contains("mobile-open");
+      sidebar.classList.toggle("mobile-open", willOpen);
+      backdrop.classList.toggle("active", willOpen);
+      toggleBtn.setAttribute("aria-expanded", String(willOpen));
+    });
+  }
+
+  backdrop.addEventListener("click", closeMobileSidebar);
+
+  sidebar.querySelectorAll(".sidebar-item").forEach((item) => {
+    item.addEventListener("click", () => {
+      if (window.innerWidth <= 768) {
+        closeMobileSidebar();
+      }
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && sidebar.classList.contains("mobile-open")) {
+      closeMobileSidebar();
+    }
+  });
 }
 
 function initOfflineState() {
@@ -350,39 +439,33 @@ function initAiAssistantWidget() {
   const root = document.createElement("div");
   root.id = "ai-assistant-root";
   root.innerHTML = `
-    <button class="ai-assistant-trigger" id="ai-assistant-toggle-btn" aria-label="Open AI Study Assistant">
-      <span class="sparkle-icon">✦</span>
-      <span>AI Study Tutor</span>
-    </button>
+    <div class="ai-assistant-backdrop" id="ai-assistant-backdrop" aria-hidden="true"></div>
 
-    <div class="ai-assistant-panel" id="ai-assistant-panel" role="dialog" aria-labelledby="ai-panel-title">
+    <div class="ai-assistant-panel" id="ai-assistant-panel" role="dialog" aria-modal="true" aria-labelledby="ai-panel-title">
       <div class="ai-panel-header">
         <div class="ai-panel-title-wrap">
           <div class="ai-panel-avatar">✦</div>
           <div>
             <div style="font-weight: 700; color: #fff; font-size: 0.95rem;" id="ai-panel-title">CogniStudy AI Tutor</div>
-            <div style="font-size: 0.72rem; color: #34d399; display: flex; align-items: center; gap: 4px;">
-              <span style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#34d399;"></span>
-              Powered by Gemini AI
-            </div>
+            <div style="font-size: 0.72rem; color: #34d399;">Gemini Study Assistant</div>
           </div>
         </div>
         <div class="ai-panel-header-actions">
-          <button class="ai-icon-btn" id="ai-btn-clear" title="Clear chat history">🧹</button>
-          <button class="ai-icon-btn" id="ai-btn-close" title="Minimize assistant">✕</button>
+          <button type="button" class="ai-icon-btn" id="ai-btn-clear" title="Clear chat history" aria-label="Clear chat history">🧹</button>
+          <button type="button" class="ai-icon-btn" id="ai-btn-close" title="Close assistant" aria-label="Close assistant">✕</button>
         </div>
       </div>
 
       <div class="ai-panel-context-bar" id="ai-context-banner" style="display: none;">
         <span>📝 Connected to current study notes</span>
-        <button class="ai-msg-action-btn" id="ai-btn-summarize-context" style="color: var(--accent-cyan);">⚡ Summarize Now</button>
+        <button type="button" class="ai-msg-action-btn" id="ai-btn-summarize-context" style="color: var(--accent-cyan);">⚡ Summarize Now</button>
       </div>
 
       <div class="ai-panel-quickchips">
-        <button class="ai-chip" data-ai-prompt="Please summarize the key ideas and core takeaways into concise bullet points.">📝 Summarize Notes</button>
-        <button class="ai-chip" data-ai-prompt="Explain this concept in simple, intuitive terms with a real-world analogy (ELI5).">💡 Explain Simply</button>
-        <button class="ai-chip" data-ai-prompt="Create 3 high-yield active-recall quiz questions based on this material with answers.">🧠 3 Practice Questions</button>
-        <button class="ai-chip" data-ai-prompt="Highlight the most crucial definitions, high-yield formulas, and exam tips.">🎯 Exam Key Points</button>
+        <button type="button" class="ai-chip" data-ai-prompt="Please summarize the key ideas and core takeaways into concise bullet points.">📝 Summarize Notes</button>
+        <button type="button" class="ai-chip" data-ai-prompt="Explain this concept in simple, intuitive terms with a real-world analogy (ELI5).">💡 Explain Simply</button>
+        <button type="button" class="ai-chip" data-ai-prompt="Create 3 high-yield active-recall quiz questions based on this material with answers.">🧠 3 Practice Questions</button>
+        <button type="button" class="ai-chip" data-ai-prompt="Highlight the most crucial definitions, high-yield formulas, and exam tips.">🎯 Exam Key Points</button>
       </div>
 
       <div class="ai-messages-container" id="ai-messages-box">
@@ -399,21 +482,21 @@ function initAiAssistantWidget() {
       </div>
 
       <form class="ai-input-area" id="ai-chat-form">
-        <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
           <label class="ai-context-toggle">
             <input type="checkbox" id="ai-check-attach-context" checked>
             <span>Attach notes context</span>
           </label>
-          <span style="font-size: 0.72rem; color: var(--text-faint);">Shift+Enter for newline</span>
+          <span class="ai-shortcut-hint" style="font-size: 0.72rem; color: var(--text-faint);">Shift+Enter for newline</span>
         </div>
         <div class="ai-input-row">
           <textarea
             id="ai-user-input"
             class="ai-input-field"
-            placeholder="Ask AI tutor, e.g. 'Summarize this chapter'..."
+            placeholder="Ask AI tutor anything..."
             rows="1"
           ></textarea>
-          <button type="submit" class="ai-send-btn" id="ai-btn-send" title="Send question">
+          <button type="submit" class="ai-send-btn" id="ai-btn-send" title="Send question" aria-label="Send message">
             ➤
           </button>
         </div>
@@ -422,7 +505,7 @@ function initAiAssistantWidget() {
   `;
   document.body.appendChild(root);
 
-  const toggleBtn = document.getElementById("ai-assistant-toggle-btn");
+  const backdrop = document.getElementById("ai-assistant-backdrop");
   const panel = document.getElementById("ai-assistant-panel");
   const closeBtn = document.getElementById("ai-btn-close");
   const clearBtn = document.getElementById("ai-btn-clear");
@@ -479,14 +562,6 @@ function initAiAssistantWidget() {
 
   window.refreshAiContextBanner = checkContextAvailability;
 
-  toggleBtn.addEventListener("click", () => {
-    panel.classList.toggle("active");
-    if (panel.classList.contains("active")) {
-      checkContextAvailability();
-      input.focus();
-    }
-  });
-
   document.querySelectorAll(".nav-link-assistant, .sidebar-item-assistant, [data-open-assistant]").forEach(el => {
     el.addEventListener("click", (e) => {
       e.preventDefault();
@@ -494,8 +569,18 @@ function initAiAssistantWidget() {
     });
   });
 
+  backdrop.addEventListener("click", () => {
+    window.closeAiAssistant();
+  });
+
   closeBtn.addEventListener("click", () => {
-    panel.classList.remove("active");
+    window.closeAiAssistant();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && panel.classList.contains("active")) {
+      window.closeAiAssistant();
+    }
   });
 
   clearBtn.addEventListener("click", () => {
@@ -542,12 +627,14 @@ function initAiAssistantWidget() {
     sendMessage();
   });
 
-  async function sendMessage() {
-    const text = input.value.trim();
+  async function sendMessage(overrideText) {
+    const text = typeof overrideText === "string" ? overrideText.trim() : input.value.trim();
     if (!text) return;
 
-    input.value = "";
-    input.style.height = "auto";
+    if (typeof overrideText !== "string") {
+      input.value = "";
+      input.style.height = "auto";
+    }
     appendUserMessage(text);
 
     const isCasualGreeting = /^(hi+|hello+|hey+|hlo+|yo|namaste|good\s*(morning|afternoon|evening|night)|how\s+are\s+you|kaise\s+ho|what'?s\s+up|thanks|thank\s+you)[!?. ]*$/i.test(text);
@@ -560,7 +647,6 @@ function initAiAssistantWidget() {
     sendBtn.disabled = true;
 
     try {
-
       const reply = await window.store.askAssistant(text, context, conversationHistory);
       removeTypingIndicator(typingEl);
       appendAssistantMessage(reply);
@@ -572,7 +658,10 @@ function initAiAssistantWidget() {
       }
     } catch (error) {
       removeTypingIndicator(typingEl);
-      appendAssistantMessage(`⚠️ **AI Assistant:** ${error.message || "Failed to contact AI service."}`);
+      appendAssistantMessage(
+        error.message || "Failed to contact AI service. Please try again.",
+        { isError: true, retryPrompt: text }
+      );
     } finally {
       sendBtn.disabled = false;
       input.focus();
@@ -587,15 +676,36 @@ function initAiAssistantWidget() {
     messagesBox.scrollTop = messagesBox.scrollHeight;
   }
 
-  function appendAssistantMessage(text) {
+  function appendAssistantMessage(text, options = {}) {
     const msg = document.createElement("div");
-    msg.className = "ai-message assistant";
-    msg.innerHTML = formatMarkdown(text);
+    msg.className = options.isError ? "ai-message assistant ai-message-error" : "ai-message assistant";
+    if (options.isError) {
+      const errHeader = document.createElement("div");
+      errHeader.style.cssText = "font-weight:700; color:#fda4af; margin-bottom:4px; display:flex; align-items:center; gap:6px;";
+      errHeader.textContent = "Unable to get AI reply";
+      const errBody = document.createElement("div");
+      errBody.style.cssText = "color:#e2e8f0;";
+      errBody.textContent = text;
+      msg.append(errHeader, errBody);
+    } else {
+      msg.innerHTML = formatMarkdown(text);
+    }
 
     const footer = document.createElement("div");
     footer.className = "ai-message-footer";
 
+    if (options.isError && options.retryPrompt) {
+      const retryBtn = document.createElement("button");
+      retryBtn.type = "button";
+      retryBtn.className = "ai-msg-action-btn";
+      retryBtn.style.color = "var(--accent-cyan)";
+      retryBtn.textContent = "↻ Retry";
+      retryBtn.onclick = () => sendMessage(options.retryPrompt);
+      footer.appendChild(retryBtn);
+    }
+
     const copyBtn = document.createElement("button");
+    copyBtn.type = "button";
     copyBtn.className = "ai-msg-action-btn";
     copyBtn.innerHTML = "📋 Copy";
     copyBtn.onclick = () => {
@@ -605,8 +715,9 @@ function initAiAssistantWidget() {
     };
     footer.appendChild(copyBtn);
 
-    if (typeof window.insertIntoNoteEditor === "function") {
+    if (!options.isError && typeof window.insertIntoNoteEditor === "function") {
       const insertBtn = document.createElement("button");
+      insertBtn.type = "button";
       insertBtn.className = "ai-msg-action-btn";
       insertBtn.style.color = "var(--accent-cyan)";
       insertBtn.innerHTML = "📝 Insert into Notes ↗";

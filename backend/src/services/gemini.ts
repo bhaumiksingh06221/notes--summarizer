@@ -67,16 +67,21 @@ export class GeminiStudyAi implements StudyAi {
   ): Promise<string> {
     const key = this.requireKey();
     const client = this.createClient(key);
-    const candidateModels = [
-      process.env.GEMINI_MODEL,
-      "gemini-3.1-flash-lite",
-      "gemini-3.8-flash",
-    ].filter(Boolean) as string[];
+    const envModel = process.env.GEMINI_MODEL?.trim();
+    const candidateModels = Array.from(
+      new Set(
+        [
+          envModel,
+          "gemini-4-hydrogen",
+          "gemini-3.1-flash-lite",
+        ].filter(Boolean) as string[],
+      ),
+    );
     let lastError: unknown;
 
     for (const model of candidateModels) {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(new Error(`Model ${model} timed out`)), 15_000);
+      const timer = setTimeout(() => controller.abort(new Error(`Model ${model} timed out`)), 18_000);
       try {
         const config: Record<string, unknown> = {
           abortSignal: controller.signal,
@@ -87,7 +92,7 @@ export class GeminiStudyAi implements StudyAi {
         if (options?.systemInstruction) {
           config.systemInstruction = options.systemInstruction;
         }
-        if (model === "gemini-3.8-flash") {
+        if (model === "gemini-4-hydrogen") {
           config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
         }
         const response = await client.models.generateContent({
@@ -99,6 +104,14 @@ export class GeminiStudyAi implements StudyAi {
         if (text) {
           return text;
         }
+        const finishReason = response.candidates?.[0]?.finishReason;
+        lastError = new ApiError(
+          502,
+          "GEMINI_EMPTY_RESPONSE",
+          finishReason
+            ? `AI response was empty (${finishReason}). Please rephrase your question and try again.`
+            : "AI returned an empty response. Please try again.",
+        );
       } catch (error) {
         lastError = error;
         console.warn(`Gemini generation with ${model} failed, checking fallback:`, error);
@@ -108,8 +121,15 @@ export class GeminiStudyAi implements StudyAi {
     }
 
     if (lastError instanceof ApiError) throw lastError;
+    const rawMsg = lastError instanceof Error ? lastError.message : String(lastError || "");
     console.error("All Gemini model attempts failed:", lastError);
-    throw new ApiError(502, "GEMINI_PROVIDER_ERROR", "The AI provider failed. Please try again later.");
+    if (/API_KEY_INVALID|PERMISSION_DENIED|403|401/i.test(rawMsg)) {
+      throw new ApiError(503, "GEMINI_NOT_CONFIGURED", "Gemini API key is missing or invalid on the server. Check Settings > Secrets.");
+    }
+    if (/RESOURCE_EXHAUSTED|429|quota/i.test(rawMsg)) {
+      throw new ApiError(429, "RATE_LIMITED", "AI quota temporarily reached. Please wait a moment and try again.");
+    }
+    throw new ApiError(502, "GEMINI_PROVIDER_ERROR", "The AI provider could not complete your request right now. Please try again.");
   }
 
   async summarize(text: string, options?: SummaryOptions): Promise<string> {

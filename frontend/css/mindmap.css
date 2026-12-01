@@ -288,20 +288,76 @@
 }
 
 /* Responsive tweaks */
+@media (max-width: 1024px) {
+  .mindmap-canvas-container {
+    height: min(600px, 68dvh);
+    min-height: 460px;
+  }
+
+  .mindmap-top-bar {
+    flex-wrap: wrap;
+    gap: 10px;
+    left: 14px;
+    right: 14px;
+    top: 12px;
+  }
+
+  .mm-actions-group {
+    flex-wrap: wrap;
+  }
+}
+
 @media (max-width: 768px) {
   .mindmap-canvas-container {
-    height: 520px;
+    height: min(520px, 68dvh);
+    min-height: 380px;
   }
+
+  .mm-top-pill {
+    width: 100%;
+    padding: 8px 12px;
+    justify-content: space-between;
+  }
+
+  .mm-top-pill > div > div:last-child {
+    display: none;
+  }
+
+  .mm-actions-group {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
   .mindmap-left-dock {
     top: auto;
-    bottom: 16px;
+    bottom: 12px;
     left: 50%;
     transform: translateX(-50%);
     flex-direction: row;
+    padding: 6px 8px;
   }
+
+  .mm-dock-btn {
+    width: 40px;
+    height: 40px;
+  }
+
   .mm-dock-divider {
     width: 1px;
-    height: 20px;
+    height: 22px;
     margin: 4px 3px;
   }
+
+  .mm-inspector-panel {
+    left: 12px;
+    right: 12px;
+    bottom: 68px;
+    max-width: none;
+  }
+
+  .mm-zoom-badge {
+    bottom: 68px;
+    right: 12px;
+  }
 }
+

@@ -16,7 +16,7 @@
   <!-- Reusable App Navbar -->
   <nav class="app-navbar">
     <div class="container nav-container">
-      <div style="display: flex; align-items: center; gap: 16px;">
+      <div class="nav-brand-group">
         <button id="mobile-sidebar-toggle" class="mobile-menu-toggle" aria-label="Toggle Navigation">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -57,7 +57,7 @@
       </ul>
 
       <div class="nav-actions">
-        <div class="nav-dropdown">
+        <div class="nav-dropdown nav-hide-xs">
           <button id="btn-create-nav" class="btn btn-primary btn-sm">
             <span style="font-size: 14px; font-weight: 700;">+</span> Create
           </button>
@@ -126,15 +126,15 @@
     </aside>
 
     <main class="main-content">
-      <div style="margin-bottom: 28px;">
-        <h1 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 6px;">AI Quiz Generator</h1>
-        <p style="color: var(--text-muted); font-size: 1.05rem;">
+      <div style="margin-bottom: 24px;">
+        <h1 class="page-title">AI Quiz Generator</h1>
+        <p class="page-subtitle">
           Generate interactive self-testing quizzes to evaluate your subject comprehension and exam readiness.
         </p>
       </div>
 
-      <div class="glass-panel" style="padding: 24px; margin-bottom: 32px;">
-        <div style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 16px; align-items: flex-end;">
+      <div class="glass-panel panel-padded" style="padding: 24px; margin-bottom: 32px;">
+        <div class="generator-controls-grid">
           <div>
             <label class="form-label">Subject or Topic</label>
             <input type="text" id="quiz-topic-input" class="glass-input" placeholder="e.g. Digital Logic, C Pointers, Biology" value="Computer Science & Digital Logic">
@@ -183,14 +183,14 @@
           <p style="font-size: 0.88rem; color: var(--accent-emerald);">Calibrating multiple-choice distractors and solutions...</p>
         </div>
 
-        <div id="quiz-player-view" class="glass-panel" style="display: none; padding: 36px; max-width: 760px; margin: 0 auto;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div id="quiz-player-view" class="glass-panel panel-padded" style="display: none; padding: 36px; max-width: 760px; margin: 0 auto;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 16px;">
             <div>
               <span id="quiz-title-header" class="badge badge-emerald">Digital Logic</span>
-              <div id="quiz-question-number" style="font-size: 0.82rem; font-weight: 700; color: var(--text-faint); margin-top: 4px;">QUESTION 1 OF 5</div>
+              <div id="quiz-question-number" class="tabular-nums" style="font-size: 0.82rem; font-weight: 700; color: var(--text-faint); margin-top: 4px;">QUESTION 1 OF 5</div>
             </div>
 
-            <div style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--accent-cyan); font-weight: 600; background: rgba(56, 189, 248, 0.1); padding: 4px 12px; border-radius: var(--radius-full);">
+            <div class="tabular-nums" style="display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--accent-cyan); font-weight: 600; background: rgba(56, 189, 248, 0.1); padding: 4px 12px; border-radius: var(--radius-full);">
               <span>⏱</span> <span id="quiz-timer-display">00:00</span>
             </div>
           </div>
@@ -212,31 +212,31 @@
           </div>
         </div>
 
-        <div id="quiz-results-view" class="glass-panel" style="display: none; padding: 40px; max-width: 800px; margin: 0 auto;">
+        <div id="quiz-results-view" class="glass-panel panel-padded" style="display: none; padding: 40px; max-width: 800px; margin: 0 auto;">
           <div style="text-align: center; margin-bottom: 32px;">
             <div style="font-size: 3rem; margin-bottom: 12px;">🎉</div>
-            <h2 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 8px;">Quiz Complete!</h2>
+            <h2 class="section-title-lg" style="margin-bottom: 8px;">Quiz Complete!</h2>
             <p id="score-feedback-msg" style="color: var(--text-muted); font-size: 1.05rem; max-width: 520px; margin: 0 auto;">
               Great job! Review your performance metrics and answer explanations below.
             </p>
           </div>
 
-          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px; text-align: center;">
+          <div class="quiz-score-grid">
             <div class="glass-card" style="padding: 20px;">
               <div style="font-size: 0.8rem; color: var(--text-faint); font-weight: 600; margin-bottom: 6px;">SCORE</div>
-              <div id="score-percentage" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-emerald);">80%</div>
+              <div id="score-percentage" class="tabular-nums" style="font-size: 2.2rem; font-weight: 800; color: var(--accent-emerald);">80%</div>
               <div id="score-ratio" style="font-size: 0.82rem; color: var(--text-muted);">4 / 5 Correct</div>
             </div>
 
             <div class="glass-card" style="padding: 20px;">
               <div style="font-size: 0.8rem; color: var(--text-faint); font-weight: 600; margin-bottom: 6px;">CORRECT</div>
-              <div id="score-correct-count" style="font-size: 2.2rem; font-weight: 800; color: #34d399;">4</div>
+              <div id="score-correct-count" class="tabular-nums" style="font-size: 2.2rem; font-weight: 800; color: #34d399;">4</div>
               <div style="font-size: 0.82rem; color: var(--text-muted);">Strong Mastery</div>
             </div>
 
             <div class="glass-card" style="padding: 20px;">
               <div style="font-size: 0.8rem; color: var(--text-faint); font-weight: 600; margin-bottom: 6px;">NEEDS REVIEW</div>
-              <div id="score-wrong-count" style="font-size: 2.2rem; font-weight: 800; color: #fb7185;">1</div>
+              <div id="score-wrong-count" class="tabular-nums" style="font-size: 2.2rem; font-weight: 800; color: #fb7185;">1</div>
               <div style="font-size: 0.82rem; color: var(--text-muted);">Topic Focus</div>
             </div>
           </div>

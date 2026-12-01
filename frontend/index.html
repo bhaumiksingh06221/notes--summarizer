@@ -40,32 +40,32 @@
       </ul>
 
       <div class="nav-actions">
-        <a href="dashboard.html" class="btn btn-secondary btn-sm">
+        <a href="dashboard.html" class="btn btn-secondary btn-sm nav-hide-xs">
           <span>📊</span> Dashboard
         </a>
-        <a href="login.html" class="btn btn-secondary btn-sm">
+        <a href="login.html" class="btn btn-secondary btn-sm nav-hide-xs">
           <span>↗</span> Sign In
         </a>
         <a href="notes.html" class="btn btn-primary btn-sm">
-          Start Summarizing ↗
+          <span class="ai-header-label-full">Start Summarizing</span><span class="ai-header-label-short">Summarize</span> ↗
         </a>
       </div>
     </div>
   </nav>
 
-  <section class="hero-section" style="padding: 80px 0 60px; position: relative;">
-    <div class="container" style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center;">
+  <section class="hero-section">
+    <div class="container hero-grid">
       <div>
         <div class="badge badge-cyan" style="margin-bottom: 24px; padding: 6px 14px;">
           <span class="dot-indicator cyan"></span>
           NEXT-GEN AI LEARNING ASSISTANT
         </div>
 
-        <h1 style="font-size: 3.5rem; font-weight: 800; line-height: 1.15; margin-bottom: 24px;">
+        <h1 class="hero-title">
           Turn lengthy notes into <span class="text-gradient">clear summaries & quizzes.</span>
         </h1>
 
-        <p style="font-size: 1.15rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 36px; max-width: 580px;">
+        <p class="hero-subtitle">
           Make every study hour count. CogniStudy AI transforms dense academic lectures, readings, and textbooks into concise, structured insights and interactive self-testing quizzes.
         </p>
 
@@ -91,8 +91,8 @@
         </div>
       </div>
 
-      <div style="position: relative; padding: 20px 0;">
-        <div class="glass-card" style="padding: 24px; width: 92%; margin-left: auto; border-color: rgba(99, 102, 241, 0.25); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5); transform: rotate(-2deg);">
+      <div class="hero-preview-col" style="position: relative; padding: 20px 0;">
+        <div class="glass-card hero-card-tilted" style="padding: 24px; width: 92%; margin-left: auto; border-color: rgba(99, 102, 241, 0.25); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5); transform: rotate(-2deg);">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <div style="width: 24px; height: 24px; border-radius: 6px; background: rgba(99, 102, 241, 0.2); display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a855f7;">≡</div>
@@ -116,7 +116,7 @@
           <div style="height: 1px; width: 50px; background: linear-gradient(90deg, var(--accent-cyan), transparent);"></div>
         </div>
 
-        <div class="glass-card" style="padding: 24px; width: 95%; margin: 0 auto; border-color: rgba(56, 189, 248, 0.35); box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6); transform: rotate(1.5deg);">
+        <div class="glass-card hero-card-tilted" style="padding: 24px; width: 95%; margin: 0 auto; border-color: rgba(56, 189, 248, 0.35); box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6); transform: rotate(1.5deg);">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
             <div style="display: flex; align-items: center; gap: 8px;">
               <span style="color: var(--accent-cyan); font-size: 14px;">✦</span>
@@ -145,10 +145,10 @@
   </section>
 
   <!-- Interactive Live Summarizer Demo Section -->
-  <section style="padding: 70px 0; border-top: 1px solid var(--border-subtle); position: relative;">
+  <section class="section-block">
     <div class="container">
-      <div style="text-align: center; margin-bottom: 48px;">
-        <h2 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 12px;">
+      <div style="text-align: center; margin-bottom: 40px;">
+        <h2 class="section-title-lg" style="margin-bottom: 12px;">
           Summarize with <span class="text-gradient">CogniStudy AI.</span>
         </h2>
         <p style="font-size: 1.05rem; color: var(--text-muted);">
@@ -156,8 +156,8 @@
         </p>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch;">
-        <div class="glass-panel" style="padding: 28px; display: flex; flex-direction: column; justify-content: space-between;">
+      <div class="split-two">
+        <div class="glass-panel panel-padded" style="padding: 28px; display: flex; flex-direction: column; justify-content: space-between;">
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
               <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-faint); letter-spacing: 0.08em;">01 / INPUT</span>
@@ -188,7 +188,7 @@
           </div>
         </div>
 
-        <div class="glass-panel" style="padding: 28px; display: flex; flex-direction: column;">
+        <div class="glass-panel panel-padded" style="padding: 28px; display: flex; flex-direction: column;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
             <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-faint); letter-spacing: 0.08em;">02 / OUTPUT</span>
             <span class="badge badge-cyan">✦ LIVE AI</span>
@@ -219,15 +219,15 @@
   </section>
 
   <!-- Features Grid -->
-  <section id="features" style="padding: 80px 0; border-top: 1px solid var(--border-subtle);">
+  <section id="features" class="section-block">
     <div class="container">
-      <div style="text-align: center; margin-bottom: 56px;">
+      <div style="text-align: center; margin-bottom: 48px;">
         <span class="badge badge-purple" style="margin-bottom: 12px;">Features</span>
-        <h2 style="font-size: 2.4rem; font-weight: 800; margin-bottom: 14px;">Engineered for High-Performance Students</h2>
+        <h2 class="section-title-lg" style="margin-bottom: 14px;">Engineered for High-Performance Students</h2>
         <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto;">Everything you need to master your syllabus in half the time.</p>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
+      <div class="features-grid">
         <a href="notes.html" class="glass-card" style="padding: 28px; text-decoration: none;">
           <div style="width: 48px; height: 48px; border-radius: 12px; background: rgba(56, 189, 248, 0.12); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 20px;">
             📝
@@ -298,15 +298,15 @@
   </section>
 
   <!-- How It Works Timeline -->
-  <section id="how-it-works" style="padding: 80px 0; border-top: 1px solid var(--border-subtle);">
+  <section id="how-it-works" class="section-block">
     <div class="container">
-      <div style="text-align: center; margin-bottom: 56px;">
+      <div style="text-align: center; margin-bottom: 48px;">
         <span class="badge badge-cyan" style="margin-bottom: 12px;">Simple Workflow</span>
-        <h2 style="font-size: 2.4rem; font-weight: 800; margin-bottom: 14px;">How It Works</h2>
+        <h2 class="section-title-lg" style="margin-bottom: 14px;">How It Works</h2>
         <p style="color: var(--text-muted);">From raw lecture material to exam-ready confidence in four steps.</p>
       </div>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px;">
+      <div class="steps-grid">
         <div class="glass-card" style="padding: 24px; text-align: center;">
           <div style="width: 40px; height: 40px; border-radius: 50%; background: rgba(56, 189, 248, 0.15); color: var(--accent-cyan); font-weight: 800; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px;">1</div>
           <h4 style="font-size: 1.1rem; margin-bottom: 8px;">Upload or Paste</h4>
@@ -335,11 +335,11 @@
   </section>
 
   <!-- FAQ Accordion -->
-  <section id="faq" style="padding: 80px 0; border-top: 1px solid var(--border-subtle);">
+  <section id="faq" class="section-block">
     <div class="container" style="max-width: 860px;">
-      <div style="text-align: center; margin-bottom: 48px;">
+      <div style="text-align: center; margin-bottom: 40px;">
         <span class="badge badge-purple" style="margin-bottom: 12px;">Got Questions?</span>
-        <h2 style="font-size: 2.4rem; font-weight: 800; margin-bottom: 14px;">Frequently Asked Questions</h2>
+        <h2 class="section-title-lg" style="margin-bottom: 14px;">Frequently Asked Questions</h2>
         <p style="color: var(--text-muted);">Everything you need to know about CogniStudy AI.</p>
       </div>
 
@@ -396,12 +396,12 @@
   </section>
 
   <!-- Final CTA -->
-  <section style="padding: 80px 0; border-top: 1px solid var(--border-subtle); text-align: center; position: relative;">
+  <section class="section-block" style="text-align: center;">
     <div class="container" style="max-width: 680px;">
-      <h2 style="font-size: 2.6rem; font-weight: 800; margin-bottom: 16px;">
+      <h2 class="section-title-lg" style="margin-bottom: 16px;">
         Ready to study <span class="text-gradient">smarter?</span>
       </h2>
-      <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 32px;">
+      <p style="font-size: 1.05rem; color: var(--text-muted); margin-bottom: 32px;">
         Turn hours of lecture reading into instant mastery. Explore the full student dashboard or start summarizing right now.
       </p>
       <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
@@ -412,8 +412,8 @@
   </section>
 
   <!-- Footer with Legal & Support links -->
-  <footer style="padding: 50px 0 30px; border-top: 1px solid var(--border-subtle); font-size: 0.88rem; color: var(--text-faint);">
-    <div class="container" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+  <footer style="padding: 44px 0 28px; border-top: 1px solid var(--border-subtle); font-size: 0.88rem; color: var(--text-faint);">
+    <div class="container footer-grid">
       <div style="display: flex; align-items: center; gap: 10px;">
         <div class="brand-icon-wrapper" style="width: 28px; height: 28px;">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5">

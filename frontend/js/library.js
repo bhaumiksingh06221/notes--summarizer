@@ -135,9 +135,9 @@ function renderLibraryCards() {
           </div>
 
           <a href="${openUrl}" style="text-decoration: none;">
-            <h3 style="font-size: 1.05rem; font-weight: 600; color: #fff; margin-bottom: 8px; line-height: 1.35;">${escapeHtml(item.title)}</h3>
+            <h3 style="font-size: 1.05rem; font-weight: 600; color: #fff; margin-bottom: 8px; line-height: 1.35; overflow-wrap: anywhere;">${escapeHtml(item.title)}</h3>
           </a>
-          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px;">
+          <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;">
             <span class="badge ${badgeClass}">${typeLabel}</span>
             <span style="font-size: 0.78rem; color: var(--text-faint);">${escapeHtml(item.category || "General")}</span>
           </div>

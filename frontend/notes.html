@@ -15,7 +15,7 @@
   <!-- Reusable App Navbar -->
   <nav class="app-navbar">
     <div class="container nav-container">
-      <div style="display: flex; align-items: center; gap: 16px;">
+      <div class="nav-brand-group">
         <button id="mobile-sidebar-toggle" class="mobile-menu-toggle" aria-label="Toggle Navigation">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
             <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -56,7 +56,7 @@
       </ul>
 
       <div class="nav-actions">
-        <div class="nav-dropdown">
+        <div class="nav-dropdown nav-hide-xs">
           <button id="btn-create-nav" class="btn btn-primary btn-sm">
             <span style="font-size: 14px; font-weight: 700;">+</span> Create
           </button>
@@ -125,15 +125,15 @@
     </aside>
 
     <main class="main-content">
-      <div style="margin-bottom: 28px;">
-        <h1 style="font-size: 2.2rem; font-weight: 800; margin-bottom: 6px;">AI Notes Generator</h1>
-        <p style="color: var(--text-muted); font-size: 1.05rem;">
+      <div style="margin-bottom: 24px;">
+        <h1 class="page-title">AI Notes Generator</h1>
+        <p class="page-subtitle">
           Transform your raw lecture notes, textbooks, and transcripts into clear, structured study summaries.
         </p>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: stretch;">
-        <div class="glass-panel" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between;">
+      <div class="split-two">
+        <div class="glass-panel panel-padded" style="padding: 24px; display: flex; flex-direction: column; justify-content: space-between;">
           <div>
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px;">
               <div class="tab-list">
@@ -178,7 +178,7 @@
           </div>
         </div>
 
-        <div class="glass-panel" style="padding: 24px; display: flex; flex-direction: column;">
+        <div class="glass-panel panel-padded" style="padding: 24px; display: flex; flex-direction: column;">
           <div id="output-empty-state" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 60px 20px;">
             <div style="width: 56px; height: 56px; border-radius: 14px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--accent-cyan); font-size: 1.5rem;">
               ✦
@@ -234,7 +234,7 @@
             <div id="notes-editor-content" class="editor-content" contenteditable="true"></div>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; gap: 10px;">
-              <div style="display: flex; gap: 8px;">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
                 <button id="btn-save-notes" class="btn btn-primary btn-sm">
                   <span>💾</span> Save to Library
                 </button>
@@ -249,7 +249,7 @@
                 </button>
               </div>
 
-              <div style="display: flex; gap: 8px;">
+              <div style="display: flex; flex-wrap: wrap; gap: 8px;">
                 <button id="btn-convert-mindmap" class="btn btn-secondary btn-sm" style="color: var(--accent-cyan);">
                   <span>🕸</span> Make Mind Map
                 </button>
