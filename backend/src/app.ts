@@ -52,6 +52,7 @@ export function createApp(options: { repository?: Repository; ai?: StudyAi } = {
   const optionalAuth = createOptionalAuth(repository);
   const app = express();
 
+  app.set("trust proxy", 1);
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     const origin = req.headers.origin;

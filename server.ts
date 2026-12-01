@@ -34,7 +34,16 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.resolve(process.cwd(), "dist");
-    app.use(express.static(distPath, { extensions: ["html"] }));
+    app.use(express.static(distPath, {
+      extensions: ["html"],
+      etag: true,
+      maxAge: "7d",
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith(".html")) {
+          res.setHeader("Cache-Control", "no-cache");
+        }
+      },
+    }));
     app.get("*", (req, res, next) => {
       if (req.path.startsWith("/api")) return next();
       const cleanPath = req.path.replace(/^\/+|\/+$/g, "");
