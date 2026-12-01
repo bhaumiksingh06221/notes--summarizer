@@ -72,6 +72,7 @@ export class GeminiStudyAi implements StudyAi {
       new Set(
         [
           envModel,
+          "gemini-2.5-flash",
           "gemini-4-hydrogen",
           "gemini-3.1-flash-lite",
         ].filter(Boolean) as string[],
