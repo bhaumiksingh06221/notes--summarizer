@@ -1,4 +1,4 @@
-import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { GoogleGenAI } from "@google/genai";
 import {
   ApiError,
   type ChatRequest,
@@ -73,8 +73,7 @@ export class GeminiStudyAi implements StudyAi {
         [
           envModel,
           "gemini-2.5-flash",
-          "gemini-4-hydrogen",
-          "gemini-3.1-flash-lite",
+          "gemini-2.0-flash",
         ].filter(Boolean) as string[],
       ),
     );
@@ -92,9 +91,6 @@ export class GeminiStudyAi implements StudyAi {
         }
         if (options?.systemInstruction) {
           config.systemInstruction = options.systemInstruction;
-        }
-        if (model === "gemini-4-hydrogen") {
-          config.thinkingConfig = { thinkingLevel: ThinkingLevel.LOW };
         }
         const response = await client.models.generateContent({
           model,
@@ -115,7 +111,11 @@ export class GeminiStudyAi implements StudyAi {
         );
       } catch (error) {
         lastError = error;
-        console.warn(`Gemini generation with ${model} failed, checking fallback:`, error);
+        const errStatus =
+          (error as { status?: unknown; statusCode?: unknown })?.status ??
+          (error as { statusCode?: unknown })?.statusCode;
+        const errMsg = error instanceof Error ? error.message : String(error || "");
+        console.warn(`Gemini generation with ${model} failed (status=${errStatus ?? "unknown"}): ${errMsg}`, error);
       } finally {
         clearTimeout(timer);
       }
@@ -123,11 +123,21 @@ export class GeminiStudyAi implements StudyAi {
 
     if (lastError instanceof ApiError) throw lastError;
     const rawMsg = lastError instanceof Error ? lastError.message : String(lastError || "");
-    console.error("All Gemini model attempts failed:", lastError);
-    if (/API_KEY_INVALID|PERMISSION_DENIED|403|401/i.test(rawMsg)) {
+    const status =
+      (lastError as { status?: unknown; statusCode?: unknown })?.status ??
+      (lastError as { statusCode?: unknown })?.statusCode;
+    console.error(`All Gemini model attempts failed (status=${status ?? "unknown"}): ${rawMsg}`, lastError);
+    if (/API_KEY_INVALID/i.test(rawMsg) || status === 401 || /\b401\b/.test(rawMsg)) {
       throw new ApiError(503, "GEMINI_NOT_CONFIGURED", "Gemini API key is missing or invalid on the server. Check Settings > Secrets.");
     }
-    if (/RESOURCE_EXHAUSTED|429|quota/i.test(rawMsg)) {
+    if (/PERMISSION_DENIED/i.test(rawMsg) || status === 403 || /\b403\b/.test(rawMsg)) {
+      throw new ApiError(
+        502,
+        "GEMINI_PERMISSION_DENIED",
+        rawMsg ? `Gemini API permission denied: ${rawMsg}` : "Gemini API permission denied (403).",
+      );
+    }
+    if (/RESOURCE_EXHAUSTED|429|quota/i.test(rawMsg) || status === 429) {
       throw new ApiError(429, "RATE_LIMITED", "AI quota temporarily reached. Please wait a moment and try again.");
     }
     throw new ApiError(502, "GEMINI_PROVIDER_ERROR", "The AI provider could not complete your request right now. Please try again.");

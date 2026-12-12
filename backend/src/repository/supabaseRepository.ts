@@ -14,6 +14,24 @@ import { SqliteRepository } from "./sqliteRepository.ts";
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const NETWORK_BACKOFF_MS = 15_000;
 
+function cleanEnvValue(value: string | undefined): string | undefined {
+  if (value === undefined) return undefined;
+  return value.trim().replace(/^["']+|["']+$/g, "").trim();
+}
+
+function formatSupabaseError(err: unknown): string {
+  if (!(err instanceof Error)) return String(err);
+  const parts = [err.message];
+  const cause = (err as Error & { cause?: unknown }).cause;
+  if (cause instanceof Error) {
+    const code = (cause as Error & { code?: string }).code;
+    parts.push(code ? `${cause.message} (${code})` : cause.message);
+  } else if (cause !== undefined && cause !== null) {
+    parts.push(String(cause));
+  }
+  return parts.filter(Boolean).join(": ");
+}
+
 function isPlaceholderValue(value: string | undefined): boolean {
   if (!value) return true;
   const trimmed = value.trim();
@@ -63,8 +81,8 @@ export class SupabaseRepository implements Repository {
   ) {
     this.fallback = new SqliteRepository();
 
-    const cleanUrl = supabaseUrl?.trim();
-    const cleanKey = supabaseKey?.trim();
+    const cleanUrl = cleanEnvValue(supabaseUrl);
+    const cleanKey = cleanEnvValue(supabaseKey);
 
     if (!cleanUrl || !cleanKey || isPlaceholderValue(cleanUrl) || isPlaceholderValue(cleanKey)) {
       this.configured = false;
@@ -108,7 +126,7 @@ export class SupabaseRepository implements Repository {
       this.configured = true;
     } catch (err) {
       this.configured = false;
-      this.lastError = err instanceof Error ? err.message : String(err);
+      this.lastError = formatSupabaseError(err);
       console.warn("[Supabase] Failed to initialize client, using local fallback:", this.lastError);
     }
   }
@@ -124,9 +142,9 @@ export class SupabaseRepository implements Repository {
   }
 
   private handleFailure(operation: string, err: unknown): void {
-    const message = err instanceof Error ? err.message : String(err);
+    const message = formatSupabaseError(err);
     this.connected = false;
-    this.lastError = message;
+    this.lastError = `${operation}: ${message}`;
 
     if (/fetch failed|ENOTFOUND|ECONNREFUSED|ETIMEDOUT|TimeoutError|aborted/i.test(message)) {
       this.retryAfter = Date.now() + NETWORK_BACKOFF_MS;

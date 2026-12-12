@@ -197,25 +197,31 @@
               </button>
             </div>
 
-            <div class="glass-card" style="padding: 24px;">
-              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
-                <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff;">Render Backend API Connection</h2>
-                <span id="backend-status-badge" class="badge badge-cyan" style="font-size: 0.75rem;">Detecting...</span>
+            <details class="glass-card" style="padding: 18px 24px;">
+              <summary style="cursor: pointer; font-size: 1rem; font-weight: 600; color: var(--text-muted); list-style: none; display: flex; align-items: center; justify-content: space-between; user-select: none;">
+                <span>⚙️ Advanced / Developer Settings</span>
+                <span style="font-size: 0.78rem; color: var(--text-faint);">Click to expand</span>
+              </summary>
+              <div style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-subtle);">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                  <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff;">Render Backend API Connection</h2>
+                  <span id="backend-status-badge" class="badge badge-cyan" style="font-size: 0.75rem;">Detecting...</span>
+                </div>
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">
+                  Connect your Vercel frontend to your live Render backend for Gemini AI and database sync.
+                </p>
+                <div class="form-group" style="margin-bottom: 14px;">
+                  <label class="form-label" for="input-backend-url" style="display:block; font-size:0.82rem; margin-bottom:6px; color:var(--text-muted);">Render Backend URL</label>
+                  <input type="url" id="input-backend-url" class="glass-input" placeholder="https://your-backend.onrender.com" style="width: 100%; padding: 10px 14px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle); color: #fff;">
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                  <button id="btn-save-backend-url" class="btn btn-primary btn-sm">Save & Connect</button>
+                  <button id="btn-test-backend-url" class="btn btn-secondary btn-sm">Test Live API</button>
+                  <button id="btn-reset-backend-url" class="btn btn-ghost btn-sm" style="color: var(--text-faint);">Reset</button>
+                </div>
+                <div id="backend-test-result" style="margin-top: 12px; font-size: 0.84rem; display: none;"></div>
               </div>
-              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">
-                Connect your Vercel frontend to your live Render backend for Gemini AI and database sync.
-              </p>
-              <div class="form-group" style="margin-bottom: 14px;">
-                <label class="form-label" for="input-backend-url" style="display:block; font-size:0.82rem; margin-bottom:6px; color:var(--text-muted);">Render Backend URL</label>
-                <input type="url" id="input-backend-url" class="glass-input" placeholder="https://your-backend.onrender.com" style="width: 100%; padding: 10px 14px; border-radius: 8px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-subtle); color: #fff;">
-              </div>
-              <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
-                <button id="btn-save-backend-url" class="btn btn-primary btn-sm">Save & Connect</button>
-                <button id="btn-test-backend-url" class="btn btn-secondary btn-sm">Test Live API</button>
-                <button id="btn-reset-backend-url" class="btn btn-ghost btn-sm" style="color: var(--text-faint);">Reset</button>
-              </div>
-              <div id="backend-test-result" style="margin-top: 12px; font-size: 0.84rem; display: none;"></div>
-            </div>
+            </details>
           </div>
 
           <div style="display: flex; flex-direction: column; gap: 20px;">
@@ -266,32 +272,32 @@
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label">Full Name</label>
+          <label class="form-label" for="edit-name-input">Full Name</label>
           <input type="text" id="edit-name-input" class="glass-input" required>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Email Address</label>
+          <label class="form-label" for="edit-email-input">Email Address</label>
           <input type="email" id="edit-email-input" class="glass-input" required>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Phone Number</label>
+          <label class="form-label" for="edit-phone-input">Phone Number</label>
           <input type="text" id="edit-phone-input" class="glass-input">
         </div>
 
         <div class="form-group">
-          <label class="form-label">College / University</label>
+          <label class="form-label" for="edit-college-input">College / University</label>
           <input type="text" id="edit-college-input" class="glass-input">
         </div>
 
         <div class="form-group">
-          <label class="form-label">Academic Program / Course</label>
+          <label class="form-label" for="edit-course-input">Academic Program / Course</label>
           <input type="text" id="edit-course-input" class="glass-input">
         </div>
 
         <div class="form-group">
-          <label class="form-label">Bio / Academic Interests</label>
+          <label class="form-label" for="edit-bio-input">Bio / Academic Interests</label>
           <textarea id="edit-bio-input" class="glass-textarea" rows="3"></textarea>
         </div>
       </div>

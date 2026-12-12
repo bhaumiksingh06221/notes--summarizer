@@ -142,14 +142,14 @@
               </div>
             </div>
 
-            <textarea id="notes-source-input" class="glass-textarea" rows="9" placeholder="Paste your study material, lecture transcript, or chapter text here..."></textarea>
+            <textarea id="notes-source-input" class="glass-textarea" rows="9" aria-label="Study material source text" placeholder="Paste your study material, lecture transcript, or chapter text here..."></textarea>
 
             <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; margin-bottom: 16px;">
               <span id="char-count" style="font-size: 0.78rem; color: var(--text-faint);">0 / 25,000 characters</span>
               <button id="btn-clear-notes" class="btn btn-ghost btn-sm" style="font-size: 0.8rem; color: var(--text-muted);">Clear</button>
             </div>
 
-            <input type="file" id="doc-file-input" style="display: none;" accept=".txt,.md,.pdf">
+            <input type="file" id="doc-file-input" aria-label="Upload study document" style="display: none;" accept=".txt,.md,.pdf">
             <div class="dropzone" id="file-dropzone">
               <div class="dropzone-icon">↑</div>
               <div style="font-weight: 600; color: #fff; font-size: 0.95rem;">Drag & drop your document or browse</div>
@@ -278,7 +278,7 @@
       </div>
       <div class="modal-body">
         <div class="form-group">
-          <label class="form-label">Summary Length</label>
+          <label class="form-label" for="option-length">Summary Length</label>
           <select id="option-length" class="glass-select">
             <option value="short">Short (Quick Revision)</option>
             <option value="medium" selected>Medium (Standard Study)</option>
@@ -287,7 +287,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Difficulty Level</label>
+          <label class="form-label" for="option-difficulty">Difficulty Level</label>
           <select id="option-difficulty" class="glass-select">
             <option value="beginner">Beginner (Introductory)</option>
             <option value="intermediate" selected>Intermediate (College Level)</option>
@@ -296,7 +296,7 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Note Style</label>
+          <label class="form-label" for="option-style">Note Style</label>
           <select id="option-style" class="glass-select">
             <option value="detailed" selected>Detailed Sections with Key Points</option>
             <option value="bulleted">Bullet Points & Formulae</option>
@@ -322,7 +322,7 @@
           Anyone with this private link can view this study material in their browser.
         </p>
         <div style="display: flex; gap: 8px;">
-          <input type="text" id="share-link-input" class="glass-input" readonly value="">
+          <input type="text" id="share-link-input" class="glass-input" aria-label="Shareable note link" readonly value="">
           <button class="btn btn-primary btn-sm" onclick="window.copyToClipboard(document.getElementById('share-link-input').value, 'Share link copied to clipboard!'); closeModal('modal-share');">Copy</button>
         </div>
       </div>

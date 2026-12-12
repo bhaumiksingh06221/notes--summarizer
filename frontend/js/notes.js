@@ -2,9 +2,23 @@
  * CogniStudy AI - AI Notes Generator & Interactive Editor
  */
 
+let activeNoteId = null;
+
+function updateShareLinkInput() {
+  const shareInput = document.getElementById("share-link-input");
+  if (!shareInput) return;
+  const noteId = activeNoteId || new URLSearchParams(window.location.search).get("id");
+  if (noteId) {
+    shareInput.value = `${window.location.origin}/notes.html?id=${encodeURIComponent(noteId)}`;
+  } else {
+    shareInput.value = `${window.location.origin}/notes.html`;
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   initNotesGenerator();
   initNotesEditor();
+  updateShareLinkInput();
   await window.store.ready;
   checkUrlParamsForEdit();
 });
@@ -242,6 +256,7 @@ async function extractTextFromPdf(file) {
         if (loadingState) loadingState.style.display = "none";
         if (outputCard) {
           outputCard.style.display = "flex";
+          activeNoteId = null;
           const titleEl = document.getElementById("generated-notes-title");
           const editorEl = document.getElementById("notes-editor-content");
           const headingMatch = summary.match(/^#{1,3}\s+(.+)$/m);
@@ -252,6 +267,7 @@ async function extractTextFromPdf(file) {
           if (editorEl) {
             editorEl.innerHTML = renderMarkdownToHtml(summary);
           }
+          updateShareLinkInput();
         }
         window.showToast("Summary generated!", "success");
       } catch (error) {
@@ -320,7 +336,7 @@ function initNotesEditor() {
     saveBtn.addEventListener("click", async () => {
       const title = document.getElementById("generated-notes-title")?.textContent || "Generated Notes";
       const content = editorEl.innerHTML;
-      const currentId = new URLSearchParams(window.location.search).get("id");
+      const currentId = activeNoteId || new URLSearchParams(window.location.search).get("id");
       const newNote = {
         id: currentId || `note-${Date.now()}`,
         type: "note",
@@ -336,9 +352,11 @@ function initNotesEditor() {
       saveBtn.disabled = true;
       try {
         const saved = await window.store.saveItem(newNote);
+        activeNoteId = saved.id;
         const nextUrl = new URL(window.location.href);
         nextUrl.searchParams.set("id", saved.id);
         window.history.replaceState({}, "", nextUrl.toString());
+        updateShareLinkInput();
         window.showToast("Notes saved to your Library.", "success");
         try {
           await window.store.addActivity({ title, type: "Saved Notes", score: "Complete", icon: "📝" });
@@ -349,6 +367,16 @@ function initNotesEditor() {
         window.showToast(error.message || "Unable to save notes.", "error");
       } finally {
         saveBtn.disabled = false;
+      }
+    });
+  }
+
+  const shareTriggerBtn = document.querySelector('[onclick*="modal-share"]');
+  if (shareTriggerBtn) {
+    shareTriggerBtn.addEventListener("click", () => {
+      updateShareLinkInput();
+      if (!activeNoteId && !new URLSearchParams(window.location.search).get("id")) {
+        window.showToast("Save this note to Library first to generate a direct note link.", "info");
       }
     });
   }
@@ -466,6 +494,7 @@ function checkUrlParamsForEdit() {
   if (noteId) {
     const item = window.store.getItemById(noteId);
     if (item && item.type === "note") {
+      activeNoteId = item.id;
       const emptyState = document.getElementById("output-empty-state");
       const outputCard = document.getElementById("output-result-card");
       const titleEl = document.getElementById("generated-notes-title");
@@ -474,7 +503,10 @@ function checkUrlParamsForEdit() {
       if (outputCard) outputCard.style.display = "flex";
       if (titleEl) titleEl.textContent = item.title;
       if (editorEl) editorEl.innerHTML = item.content;
+      updateShareLinkInput();
       window.showToast(`Loaded "${item.title}" for editing`, "info");
+    } else {
+      window.showToast("Note not found in your Library.", "info");
     }
   }
 }

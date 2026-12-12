@@ -162,6 +162,7 @@
               id="mm-source-text"
               class="glass-textarea"
               rows="6"
+              aria-label="Source text for mind map"
               placeholder="Paste lecture text, chapter reading, or study concepts here to generate an interconnected concept map..."
             ></textarea>
 
@@ -174,7 +175,7 @@
           <div style="display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               <div style="margin-bottom: 16px;">
-                <label class="form-label">Subject or Central Topic (Optional)</label>
+                <label class="form-label" for="mm-topic-input">Subject or Central Topic (Optional)</label>
                 <input
                   type="text"
                   id="mm-topic-input"
@@ -184,7 +185,7 @@
               </div>
 
               <div style="margin-bottom: 16px;">
-                <label class="form-label">Hierarchy Depth</label>
+                <label class="form-label" for="mm-depth-select">Hierarchy Depth</label>
                 <select id="mm-depth-select" class="glass-select">
                   <option value="2">2 Levels (Concise Core Ideas)</option>
                   <option value="3" selected>3 Levels (Standard Concept Map)</option>
@@ -192,7 +193,7 @@
                 </select>
               </div>
 
-              <input type="file" id="mm-file-input" style="display: none;" accept=".txt,.md,.pdf">
+              <input type="file" id="mm-file-input" aria-label="Upload document for mind map" style="display: none;" accept=".txt,.md,.pdf">
               <div class="dropzone" id="mm-dropzone" style="padding: 16px;">
                 <div style="font-size: 1.2rem;">📄</div>
                 <div style="font-weight: 600; color: #fff; font-size: 0.88rem;">Drop document to extract text</div>

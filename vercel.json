@@ -17,6 +17,12 @@
     { "source": "/mindmap", "destination": "/mindmap.html" },
     { "source": "/library", "destination": "/library.html" },
     { "source": "/dashboard", "destination": "/dashboard.html" },
-    { "source": "/profile", "destination": "/profile.html" }
+    { "source": "/profile", "destination": "/profile.html" },
+    { "source": "/help", "destination": "/help.html" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/cookies", "destination": "/cookies.html" },
+    { "source": "/accessibility", "destination": "/accessibility.html" },
+    { "source": "/disclaimer", "destination": "/disclaimer.html" }
   ]
 }

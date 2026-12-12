@@ -482,6 +482,7 @@ class StudyStore {
       if (demoAuth && demoAuth.token) {
         this.setSession(demoAuth.token, demoAuth.profile);
         await this.loadFromApi();
+        await this.seedDemoContentIfEmpty();
         return demoAuth.profile;
       }
     } catch (err) {
@@ -499,7 +500,160 @@ class StudyStore {
     };
     this.setSession(`local_session_${Date.now()}`, demoProfile);
     this.persistLocalCache();
+    await this.seedDemoContentIfEmpty();
     return demoProfile;
+  }
+
+  async seedDemoContentIfEmpty() {
+    if (this.items.length > 0) return;
+
+    const demoItems = [
+      {
+        id: "demo-note-photosynthesis",
+        type: "note",
+        title: "Photosynthesis & Cellular Respiration",
+        category: "Biology",
+        date: "Today",
+        progress: 100,
+        isFavorite: true,
+        tags: ["Biology", "AI Notes", "Demo"],
+        content: `
+          <h2>Photosynthesis &amp; Cellular Respiration</h2>
+          <p><strong>Core Concept:</strong> Photosynthesis converts light energy into chemical energy (glucose), while cellular respiration breaks down glucose to produce usable cellular energy (<strong>ATP</strong>).</p>
+          <h3>1. Photosynthesis (Chloroplasts)</h3>
+          <ul>
+            <li><strong>Light-Dependent Reactions (Thylakoid Membrane):</strong> Splits H<sub>2</sub>O, releases O<sub>2</sub>, and produces ATP and NADPH.</li>
+            <li><strong>Calvin Cycle (Stroma):</strong> Uses ATP, NADPH, and CO<sub>2</sub> to synthesize G3P / glucose.</li>
+          </ul>
+          <h3>2. Cellular Respiration (Mitochondria)</h3>
+          <ul>
+            <li><strong>Glycolysis (Cytoplasm):</strong> Splits glucose into 2 pyruvate molecules, yielding 2 net ATP and 2 NADH.</li>
+            <li><strong>Krebs Cycle &amp; Oxidative Phosphorylation:</strong> Generates the majority of ATP (~30–32 ATP per glucose) via the electron transport chain with O<sub>2</sub> as final electron acceptor.</li>
+          </ul>
+        `.trim()
+      },
+      {
+        id: "demo-fc-photosynthesis",
+        type: "flashcards",
+        title: "Photosynthesis & Cellular Respiration",
+        category: "Biology",
+        date: "Today",
+        progress: 0,
+        isFavorite: false,
+        cardCount: 5,
+        cards: [
+          {
+            question: "Where do the light-dependent reactions of photosynthesis take place?",
+            answer: "In the thylakoid membranes of the chloroplast, producing ATP, NADPH, and O2."
+          },
+          {
+            question: "What is the primary role of the Calvin Cycle?",
+            answer: "Fixing atmospheric CO2 into organic sugars (G3P/glucose) in the stroma using ATP and NADPH."
+          },
+          {
+            question: "What is the net ATP yield of glycolysis per molecule of glucose?",
+            answer: "2 net ATP (along with 2 NADH and 2 pyruvate molecules) in the cytoplasm."
+          },
+          {
+            question: "Which molecule acts as the final electron acceptor in aerobic cellular respiration?",
+            answer: "Oxygen (O2), which combines with electrons and protons to form water (H2O)."
+          },
+          {
+            question: "How are photosynthesis and cellular respiration complementary?",
+            answer: "The products of photosynthesis (glucose and O2) are the reactants for cellular respiration, and vice versa (CO2 and H2O)."
+          }
+        ]
+      },
+      {
+        id: "demo-mm-operating-systems",
+        type: "mindmap",
+        title: "Operating Systems Architecture",
+        category: "Computer Science",
+        date: "Today",
+        progress: 100,
+        isFavorite: true,
+        nodeCount: 11,
+        tags: ["Mind Map", "Computer Science"],
+        rootNode: {
+          title: "Operating Systems",
+          notes: "Core OS architecture & resource management",
+          children: [
+            {
+              title: "Process Management",
+              children: [
+                { title: "CPU Scheduling (FCFS, RR)", children: [] },
+                { title: "Context Switching & Threads", children: [] }
+              ]
+            },
+            {
+              title: "Memory Management",
+              children: [
+                { title: "Virtual Memory & Paging", children: [] },
+                { title: "Page Replacement (LRU)", children: [] }
+              ]
+            },
+            {
+              title: "Concurrency & Sync",
+              children: [
+                { title: "Mutexes & Semaphores", children: [] },
+                { title: "Deadlock Prevention", children: [] }
+              ]
+            },
+            {
+              title: "Storage & I/O",
+              children: [
+                { title: "File Systems & Inodes", children: [] },
+                { title: "Disk Scheduling & Buffering", children: [] }
+              ]
+            }
+          ]
+        }
+      },
+      {
+        id: "demo-quiz-digital-logic",
+        type: "quiz",
+        title: "Digital Logic & Computer Architecture",
+        category: "Computer Science",
+        date: "Today",
+        progress: 100,
+        isFavorite: false,
+        score: "Not attempted",
+        questions: [
+          {
+            question: "Which logic gate outputs HIGH (1) only when all of its inputs are HIGH (1)?",
+            options: ["OR gate", "AND gate", "XOR gate", "NAND gate"],
+            correct: 1,
+            explanation: "An AND gate produces a 1 output if and only if every input is 1."
+          },
+          {
+            question: "What is the two's complement 8-bit binary representation of -5?",
+            options: ["11111011", "10000101", "11111010", "00000101"],
+            correct: 0,
+            explanation: "+5 is 00000101; inverting bits gives 11111010 and adding 1 yields 11111011."
+          },
+          {
+            question: "Which component holds the memory address of the next instruction to be fetched?",
+            options: ["Accumulator (AC)", "Program Counter (PC)", "Instruction Register (IR)", "Arithmetic Logic Unit (ALU)"],
+            correct: 1,
+            explanation: "The Program Counter (PC) tracks the address of the next instruction in the fetch-decode-execute cycle."
+          },
+          {
+            question: "Why is SRAM typically used for CPU caches instead of DRAM?",
+            options: ["SRAM is cheaper per gigabyte", "SRAM is faster and needs no periodic refresh", "SRAM has higher storage density", "SRAM is non-volatile"],
+            correct: 1,
+            explanation: "SRAM uses flip-flops, making it much faster than capacitor-based DRAM and eliminating refresh cycles."
+          }
+        ]
+      }
+    ];
+
+    for (const item of demoItems) {
+      try {
+        await this.saveItem(item);
+      } catch (err) {
+        console.warn("Unable to pre-seed demo item:", item.id, err);
+      }
+    }
   }
 
   async logout() {
