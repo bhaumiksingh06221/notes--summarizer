@@ -8,6 +8,7 @@ const ITEMS_CACHE_KEY = "cogni_cached_items";
 const ACTIVITIES_CACHE_KEY = "cogni_cached_activities";
 const NOTIFS_CACHE_KEY = "cogni_cached_notifications";
 const LOCAL_REGISTRY_KEY = "cogni_local_registry";
+const SYNC_QUEUE_KEY = "cogni_sync_queue";
 
 const memoryStorage = new Map();
 
@@ -122,18 +123,26 @@ class StudyStore {
     this.ready = this.loadFromApi();
 
     if (typeof window !== "undefined") {
-      window.addEventListener("online", () => {
+      window.addEventListener("online", async () => {
         this.isOnline = true;
         document.querySelector(".offline-banner")?.classList.remove("active");
+        const syncedCount = await this.flushSyncQueue();
         if (typeof window.showToast === "function") {
-          window.showToast("Connection restored.", "success");
+          window.showToast(
+            syncedCount > 0 ? `Connection restored. Synced ${syncedCount} offline change(s).` : "Connection restored.",
+            "success"
+          );
         }
         this.loadFromApi();
       });
 
       window.addEventListener("offline", () => {
         this.isOnline = false;
-        document.querySelector(".offline-banner")?.classList.add("active");
+        const banner = document.querySelector(".offline-banner");
+        if (banner) {
+          banner.classList.add("active");
+          this.updateOfflineBannerText(banner);
+        }
         if (typeof window.showToast === "function") {
           window.showToast("You are currently offline. Local study cache is active.", "info");
         }
@@ -683,6 +692,90 @@ class StudyStore {
     return this.items.filter((i) => i.type === type);
   }
 
+  getSyncQueue() {
+    const queue = safeReadJson(SYNC_QUEUE_KEY, []);
+    return Array.isArray(queue) ? queue : [];
+  }
+
+  getPendingSyncCount() {
+    return this.getSyncQueue().length;
+  }
+
+  updateOfflineBannerText(bannerEl) {
+    const banner = bannerEl || document.querySelector(".offline-banner");
+    if (!banner) return;
+    const pending = this.getPendingSyncCount();
+    banner.textContent = pending > 0
+      ? `You are offline (${pending} pending change${pending === 1 ? "" : "s"} will sync automatically when back online).`
+      : "You are currently offline. Local study cache is active; server sync is paused.";
+  }
+
+  enqueueSyncOp(op) {
+    const queue = this.getSyncQueue().filter((entry) => entry.id !== op.id);
+    queue.push({ ...op, queuedAt: Date.now() });
+    safeSet(SYNC_QUEUE_KEY, JSON.stringify(queue));
+    this.updateOfflineBannerText();
+  }
+
+  async flushSyncQueue() {
+    const queue = this.getSyncQueue();
+    if (!queue.length || !this.isOnline) return 0;
+    const token = await this.ensureBackendSession();
+    if (!token || this.isLocalToken(token)) return 0;
+
+    const remaining = [];
+    let syncedCount = 0;
+
+    for (const op of queue) {
+      try {
+        if (op.type === "save" && op.item) {
+          const payload = this.stripClientMeta(op.item);
+          const method = op.existsOnServer ? "PUT" : "POST";
+          const url = op.existsOnServer ? `/api/items/${encodeURIComponent(op.id)}` : "/api/items";
+          try {
+            const result = await this.request(url, { method, body: JSON.stringify(payload) });
+            if (result?.item) {
+              this.items = [{ ...result.item, _synced: true }, ...this.items.filter((i) => i.id !== op.id)];
+            }
+          } catch (err) {
+            if (err.status === 409) {
+              const retry = await this.request(`/api/items/${encodeURIComponent(op.id)}`, {
+                method: "PUT",
+                body: JSON.stringify(payload)
+              });
+              if (retry?.item) {
+                this.items = [{ ...retry.item, _synced: true }, ...this.items.filter((i) => i.id !== op.id)];
+              }
+            } else {
+              throw err;
+            }
+          }
+          syncedCount += 1;
+        } else if (op.type === "delete") {
+          try {
+            await this.request(`/api/items/${encodeURIComponent(op.id)}`, { method: "DELETE" });
+          } catch (err) {
+            if (err.status !== 404) throw err;
+          }
+          syncedCount += 1;
+        } else if (op.type === "favorite") {
+          await this.request(`/api/items/${encodeURIComponent(op.id)}/favorite`, {
+            method: "PATCH",
+            body: JSON.stringify({ isFavorite: Boolean(op.isFavorite) })
+          });
+          syncedCount += 1;
+        }
+      } catch (_err) {
+        remaining.push(op);
+      }
+    }
+
+    safeSet(SYNC_QUEUE_KEY, JSON.stringify(remaining));
+    this.persistLocalCache();
+    this.updateOfflineBannerText();
+    return syncedCount;
+  }
+
   getItemById(id) {
     return this.items.find((i) => i.id === id);
   }
@@ -696,10 +789,10 @@ class StudyStore {
       isFavorite: Boolean(item.isFavorite)
     });
     const existsOnServer = this.items.some((existing) => existing.id === cleanId && existing._synced);
-    let saved = prepared;
+    let saved = { ...prepared, _synced: false };
 
     const token = await this.ensureBackendSession();
-    if (token && !this.isLocalToken(token)) {
+    if (token && !this.isLocalToken(token) && this.isOnline) {
       try {
         const result = await this.request(existsOnServer ? `/api/items/${encodeURIComponent(cleanId)}` : "/api/items", {
           method: existsOnServer ? "PUT" : "POST",
@@ -714,11 +807,16 @@ class StudyStore {
               body: JSON.stringify(prepared)
             });
             saved = { ...retry.item, _synced: true };
-          } catch (_retryErr) {}
+          } catch (_retryErr) {
+            this.enqueueSyncOp({ type: "save", id: cleanId, item: prepared, existsOnServer });
+          }
         } else {
-          console.warn("Saved item in local study cache:", err);
+          console.warn("Saved item in offline sync queue:", err);
+          this.enqueueSyncOp({ type: "save", id: cleanId, item: prepared, existsOnServer });
         }
       }
+    } else if (token && !this.isLocalToken(token)) {
+      this.enqueueSyncOp({ type: "save", id: cleanId, item: prepared, existsOnServer });
     }
 
     this.items = [saved, ...this.items.filter((existing) => existing.id !== saved.id)];
@@ -728,12 +826,15 @@ class StudyStore {
 
   async deleteItem(id) {
     const token = await this.ensureBackendSession();
-    if (token && !this.isLocalToken(token)) {
+    if (token && !this.isLocalToken(token) && this.isOnline) {
       try {
         await this.request(`/api/items/${encodeURIComponent(id)}`, { method: "DELETE" });
       } catch (err) {
-        console.warn("Backend delete skipped:", err);
+        console.warn("Backend delete queued for sync:", err);
+        this.enqueueSyncOp({ type: "delete", id });
       }
+    } else if (token && !this.isLocalToken(token)) {
+      this.enqueueSyncOp({ type: "delete", id });
     }
     this.items = this.items.filter((item) => item.id !== id);
     this.persistLocalCache();
@@ -744,7 +845,7 @@ class StudyStore {
     if (!item) throw new Error("Study item was not found.");
     const newStatus = !item.isFavorite;
     const token = await this.ensureBackendSession();
-    if (token && !this.isLocalToken(token)) {
+    if (token && !this.isLocalToken(token) && this.isOnline) {
       try {
         const result = await this.request(`/api/items/${encodeURIComponent(id)}/favorite`, {
           method: "PATCH",
@@ -754,8 +855,11 @@ class StudyStore {
           item.isFavorite = result.item.isFavorite;
         }
       } catch (err) {
-        console.warn("Backend favorite update skipped:", err);
+        console.warn("Backend favorite update queued for sync:", err);
+        this.enqueueSyncOp({ type: "favorite", id, isFavorite: newStatus });
       }
+    } else if (token && !this.isLocalToken(token)) {
+      this.enqueueSyncOp({ type: "favorite", id, isFavorite: newStatus });
     }
     this.items = this.items.map((existing) => existing.id === id ? { ...existing, isFavorite: newStatus } : existing);
     this.persistLocalCache();

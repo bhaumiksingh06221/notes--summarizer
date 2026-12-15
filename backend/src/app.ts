@@ -56,11 +56,23 @@ export function createApp(options: { repository?: Repository; ai?: StudyAi } = {
   app.disable("x-powered-by");
   app.use((req, res, next) => {
     const origin = req.headers.origin;
+    const isCapacitorOrLocal =
+      typeof origin === "string" &&
+      (origin.startsWith("capacitor://") ||
+        origin.startsWith("ionic://") ||
+        origin.startsWith("http://localhost") ||
+        origin.startsWith("https://localhost") ||
+        origin.startsWith("http://127.0.0.1"));
     if (origin) {
       res.setHeader("Access-Control-Allow-Origin", origin);
+      res.setHeader("Vary", "Origin");
       res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS");
-      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Client-Platform");
       res.setHeader("Access-Control-Allow-Credentials", "true");
+      res.setHeader("Access-Control-Max-Age", "86400");
+      if (isCapacitorOrLocal) {
+        res.setHeader("X-Mobile-Cors", "enabled");
+      }
     }
     if (req.method === "OPTIONS") {
       res.status(204).end();
@@ -106,9 +118,12 @@ export function createApp(options: { repository?: Repository; ai?: StudyAi } = {
 
     response.json({
       status: "ok",
+      version: "1.0.0",
       storage: storageType,
       ...(supabase ? { supabase } : {}),
       auth: "student-accounts",
+      pwa: true,
+      mobileOriginsSupported: true,
       geminiConfigured: Boolean(key && key !== "YOUR_GEMINI_API_KEY" && key !== "MY_GEMINI_API_KEY"),
     });
   });

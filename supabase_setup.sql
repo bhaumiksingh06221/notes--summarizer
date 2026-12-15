@@ -67,6 +67,10 @@ ALTER TABLE public.study_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.activities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.notifications ENABLE ROW LEVEL SECURITY;
 
+-- Grant schema & table privileges to service_role
+GRANT USAGE ON SCHEMA public TO service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+
 -- Allow full access to service_role (Used securely by your Render backend)
 DROP POLICY IF EXISTS "Service Role Access Students" ON public.students;
 CREATE POLICY "Service Role Access Students" ON public.students FOR ALL TO service_role USING (true) WITH CHECK (true);

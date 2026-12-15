@@ -63,6 +63,18 @@ export interface PublicStudent {
   profile: Profile;
 }
 
+export interface GoogleUserInfo {
+  uid: string;
+  email: string;
+  name: string;
+  emailVerified: boolean;
+}
+
+export interface GoogleAuthConfig {
+  configured: boolean;
+  clientId: string | null;
+}
+
 export interface FlashcardRequest {
   topic: string;
   count: number;

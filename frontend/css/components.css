@@ -56,6 +56,12 @@
   min-width: 0;
 }
 
+@media (max-width: 1180px) {
+  .nav-links {
+    display: none;
+  }
+}
+
 .nav-link {
   display: inline-flex;
   align-items: center;
@@ -1589,4 +1595,165 @@
   font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--text-faint);
+}
+
+/* ==========================================================================
+   PWA Install Banner & Mobile App Ergonomics (Safe Areas + Bottom Tab Bar)
+   ========================================================================== */
+html, body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+.app-navbar {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pwa-install-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  max-width: 440px;
+  margin: 0 auto;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-lg);
+  background: rgba(17, 17, 21, 0.96);
+  border: 1px solid rgba(99, 102, 241, 0.35);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(16px);
+}
+
+.pwa-install-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.pwa-install-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.pwa-install-title {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.pwa-install-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.pwa-install-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.pwa-install-close {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 6px 8px;
+  font-size: 0.9rem;
+}
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  body.has-mobile-bottom-nav {
+    padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+  }
+
+  body.has-mobile-bottom-nav .pwa-install-banner {
+    bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1100;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    background: rgba(9, 9, 11, 0.94);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(18px);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 46px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: color 0.15s ease, background 0.15s ease;
+  }
+
+  .mobile-bottom-nav-item .nav-tab-icon {
+    font-size: 1.05rem;
+    line-height: 1.1;
+  }
+
+  .mobile-bottom-nav-item.active {
+    color: #ffffff;
+    background: rgba(99, 102, 241, 0.18);
+  }
+
+  .btn,
+  .nav-link,
+  .cmdk-item {
+    min-height: 44px;
+  }
+}
+
+/* ==========================================================================
+   App-Only UI Overrides (Never Applied on Regular Website)
+   ========================================================================== */
+body.app-mode .site-footer,
+body.app-mode .auth-home-link,
+body.app-mode .nav-links {
+  display: none !important;
+}
+
+body.app-mode .app-navbar {
+  height: calc(58px + env(safe-area-inset-top, 0px));
+  background: rgba(9, 9, 11, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+body.app-mode .glass-card,
+body.app-mode .stat-card,
+body.app-mode .auth-card {
+  border-radius: 16px;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+}
+
+body.app-mode .main-content,
+body.app-mode .dashboard-container {
+  padding-top: 14px;
 }

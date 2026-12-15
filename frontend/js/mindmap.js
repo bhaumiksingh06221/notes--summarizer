@@ -96,10 +96,17 @@ class MindMapApp {
       this.updateZoomBadge();
     }, { passive: false });
 
-    // Touch support for mobile/tablets
+    // Touch support for mobile/tablets (pan + two-finger pinch-to-zoom)
     let touchStartX = 0, touchStartY = 0;
+    let pinchStartDist = 0, pinchStartScale = this.scale;
+    const getTouchDist = (t1, t2) => Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
     this.container.addEventListener("touchstart", (e) => {
-      if (e.touches.length === 1 && !e.target.closest(".mm-dock-btn, .mm-top-pill, .btn")) {
+      if (e.touches.length === 2) {
+        this.isPanning = false;
+        pinchStartDist = getTouchDist(e.touches[0], e.touches[1]);
+        pinchStartScale = this.scale;
+      } else if (e.touches.length === 1 && !e.target.closest(".mm-dock-btn, .mm-top-pill, .btn")) {
         this.isPanning = true;
         touchStartX = e.touches[0].clientX - this.panX;
         touchStartY = e.touches[0].clientY - this.panY;
@@ -107,15 +114,28 @@ class MindMapApp {
     }, { passive: true });
 
     this.container.addEventListener("touchmove", (e) => {
-      if (this.isPanning && e.touches.length === 1) {
+      if (e.touches.length === 2 && pinchStartDist > 0) {
+        e.preventDefault();
+        const dist = getTouchDist(e.touches[0], e.touches[1]);
+        const newScale = Math.min(Math.max(0.25, pinchStartScale * (dist / pinchStartDist)), 2.8);
+        const rect = this.container.getBoundingClientRect();
+        const midX = (e.touches[0].clientX + e.touches[1].clientX) / 2 - rect.left;
+        const midY = (e.touches[0].clientY + e.touches[1].clientY) / 2 - rect.top;
+        this.panX = midX - (midX - this.panX) * (newScale / this.scale);
+        this.panY = midY - (midY - this.panY) * (newScale / this.scale);
+        this.scale = newScale;
+        this.updateTransform();
+        this.updateZoomBadge();
+      } else if (this.isPanning && e.touches.length === 1) {
         this.panX = e.touches[0].clientX - touchStartX;
         this.panY = e.touches[0].clientY - touchStartY;
         this.updateTransform();
       }
-    }, { passive: true });
+    }, { passive: false });
 
     this.container.addEventListener("touchend", () => {
       this.isPanning = false;
+      pinchStartDist = 0;
     });
   }
 

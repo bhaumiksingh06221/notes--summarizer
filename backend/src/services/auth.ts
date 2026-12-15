@@ -1,7 +1,7 @@
 import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import type { Request, RequestHandler } from "express";
-import { ApiError, type Profile } from "../types.ts";
+import { ApiError, type GoogleAuthConfig, type GoogleUserInfo, type Profile } from "../types.ts";
 import type { Repository } from "../repository/repository.ts";
 
 declare module "express-serve-static-core" {
@@ -74,5 +74,65 @@ export function createOptionalAuth(repository: Repository): RequestHandler {
     } catch (_error) {
       next();
     }
+  };
+}
+
+export function getGoogleAuthConfig(): GoogleAuthConfig {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim() || null;
+  return {
+    configured: Boolean(clientId),
+    clientId,
+  };
+}
+
+export async function verifyGoogleIdToken(
+  idToken: string,
+  expectedClientId?: string | null,
+  fetchFn: typeof fetch = globalThis.fetch,
+): Promise<GoogleUserInfo> {
+  const trimmed = idToken.trim();
+  if (!trimmed) {
+    throw new ApiError(400, "INVALID_FIELDS", "Google ID token must be a non-empty string.");
+  }
+
+  let res: globalThis.Response;
+  try {
+    res = await fetchFn(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(trimmed)}`);
+  } catch {
+    throw new ApiError(502, "GOOGLE_AUTH_UNAVAILABLE", "Unable to verify Google ID token right now. Please try again.");
+  }
+
+  if (!res.ok) {
+    throw new ApiError(401, "INVALID_GOOGLE_TOKEN", "Invalid or expired Google ID token.");
+  }
+
+  const payload = (await res.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!payload || typeof payload !== "object") {
+    throw new ApiError(401, "INVALID_GOOGLE_TOKEN", "Invalid Google token response.");
+  }
+
+  const uid = typeof payload.sub === "string" ? payload.sub.trim() : "";
+  const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+  const emailVerified = payload.email_verified === true || payload.email_verified === "true";
+  const aud = typeof payload.aud === "string" ? payload.aud.trim() : "";
+
+  if (!uid || !email) {
+    throw new ApiError(401, "INVALID_GOOGLE_TOKEN", "Google token is missing required user identity fields.");
+  }
+  if (!emailVerified) {
+    throw new ApiError(401, "GOOGLE_EMAIL_UNVERIFIED", "Your Google account email is not verified.");
+  }
+  if (expectedClientId && aud !== expectedClientId) {
+    throw new ApiError(401, "INVALID_GOOGLE_TOKEN", "Google ID token audience does not match this application.");
+  }
+
+  const rawName = typeof payload.name === "string" ? payload.name.trim() : "";
+  const name = rawName || email.split("@")[0] || "Google Student";
+
+  return {
+    uid,
+    email,
+    name,
+    emailVerified: true,
   };
 }

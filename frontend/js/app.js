@@ -48,11 +48,14 @@ window.toggleAiAssistant = function() {
 };
 
 function bootApp() {
+  initAppModeUI();
   initNavbar();
   initDropdowns();
   initModals();
   initSidebar();
   initOfflineState();
+  initPwaApp();
+  initMobileBottomNav();
   syncUserProfileUI();
   initAiAssistantWidget();
   initCommandPalette();
@@ -514,7 +517,7 @@ function initOfflineState() {
   if (!banner) {
     banner = document.createElement("div");
     banner.className = "offline-banner";
-    banner.textContent = "You are currently offline. Local cache active; server sync is paused.";
+    banner.textContent = "You are currently offline. Local study cache is active; server sync is paused.";
     const nav = document.querySelector(".app-navbar");
     if (nav && nav.parentNode) {
       nav.parentNode.insertBefore(banner, nav.nextSibling);
@@ -522,6 +525,11 @@ function initOfflineState() {
   }
   if (!navigator.onLine) {
     banner.classList.add("active");
+    if (window.store && typeof window.store.updateOfflineBannerText === "function") {
+      window.store.updateOfflineBannerText(banner);
+    }
+  } else if (window.store && typeof window.store.getPendingSyncCount === "function" && window.store.getPendingSyncCount() > 0) {
+    window.store.flushSyncQueue();
   }
 }
 
@@ -866,3 +874,156 @@ function initAiAssistantWidget() {
   }
 }
 
+/* ==========================================================================
+   PWA Service Worker & Install Prompt
+   ========================================================================== */
+function initPwaApp() {
+  const isNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+  if (!isNative && "serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  }
+
+  if (isNative) return;
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (isStandalone) return;
+
+  let deferredPrompt = null;
+  const dismissedKey = "cogni_pwa_install_dismissed";
+
+  window.addEventListener("beforeinstallprompt", (event) => {
+    event.preventDefault();
+    deferredPrompt = event;
+    if (localStorage.getItem(dismissedKey) === "1") return;
+    renderInstallBanner();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    const banner = document.getElementById("pwa-install-banner");
+    if (banner) banner.remove();
+    if (typeof window.showToast === "function") {
+      window.showToast("CogniStudy AI installed on your device!", "success");
+    }
+  });
+
+  function renderInstallBanner() {
+    if (document.getElementById("pwa-install-banner")) return;
+    const banner = document.createElement("div");
+    banner.id = "pwa-install-banner";
+    banner.className = "pwa-install-banner";
+    banner.innerHTML = `
+      <div class="pwa-install-info">
+        <img src="icons/icon-192.png" alt="CogniStudy AI" class="pwa-install-icon" />
+        <div>
+          <div class="pwa-install-title">Install CogniStudy AI</div>
+          <div class="pwa-install-sub">Study offline & launch like a native app</div>
+        </div>
+      </div>
+      <div class="pwa-install-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="pwa-install-btn">Install</button>
+        <button type="button" class="pwa-install-close" id="pwa-install-dismiss" aria-label="Dismiss install prompt">✕</button>
+      </div>
+    `;
+    document.body.appendChild(banner);
+
+    document.getElementById("pwa-install-btn")?.addEventListener("click", async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      banner.remove();
+    });
+
+    document.getElementById("pwa-install-dismiss")?.addEventListener("click", () => {
+      localStorage.setItem(dismissedKey, "1");
+      banner.remove();
+    });
+  }
+}
+
+/* ==========================================================================
+   Mobile Bottom Tab Navigation (<= 768px)
+   ========================================================================== */
+function initMobileBottomNav() {
+  const pathName = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  const appPages = new Set([
+    "dashboard.html",
+    "notes.html",
+    "flashcards.html",
+    "quiz.html",
+    "mindmap.html",
+    "library.html",
+    "profile.html"
+  ]);
+  if (!appPages.has(pathName) || document.getElementById("mobile-bottom-nav")) return;
+
+  const tabs = [
+    { href: "dashboard.html", icon: "📊", label: "Home" },
+    { href: "notes.html", icon: "📝", label: "Notes" },
+    { href: "flashcards.html", icon: "🃏", label: "Cards" },
+    { href: "quiz.html", icon: "🧠", label: "Quiz" },
+    { href: "library.html", icon: "📚", label: "Vault" }
+  ];
+
+  const nav = document.createElement("nav");
+  nav.id = "mobile-bottom-nav";
+  nav.className = "mobile-bottom-nav";
+  nav.setAttribute("aria-label", "Mobile navigation");
+  nav.innerHTML = tabs.map((tab) => {
+    const isActive = pathName === tab.href;
+    return `<a href="${tab.href}" class="mobile-bottom-nav-item${isActive ? " active" : ""}"${isActive ? ' aria-current="page"' : ""}>
+      <span class="nav-tab-icon" aria-hidden="true">${tab.icon}</span>
+      <span>${tab.label}</span>
+    </a>`;
+  }).join("");
+
+  document.body.classList.add("has-mobile-bottom-nav");
+  document.body.appendChild(nav);
+}
+
+
+/* ==========================================================================
+   Native Web Share Helper (PWA + Capacitor + Mobile Browsers)
+   ========================================================================== */
+window.shareStudyContent = async function({ title = "CogniStudy AI Notes", text = "", url = window.location.href } = {}) {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title, text, url });
+      return true;
+    } catch (err) {
+      if (err && err.name === "AbortError") return false;
+    }
+  }
+  const fallbackText = text ? `${title}\n\n${text}` : url;
+  if (typeof window.copyToClipboard === "function") {
+    window.copyToClipboard(fallbackText, "Copied study content to clipboard!");
+  } else if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(fallbackText);
+  }
+  return true;
+};
+
+/* ==========================================================================
+   App-Only UI Mode (Capacitor Native + Installed PWA Standalone)
+   ========================================================================== */
+function initAppModeUI() {
+  const isNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+  const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+  if (!isNative && !isStandalone) return;
+
+  document.body.classList.add("app-mode");
+  if (isNative) {
+    document.body.classList.add("capacitor-app");
+  } else {
+    document.body.classList.add("pwa-standalone");
+  }
+
+  // If native app lands on marketing index.html, route directly to dashboard or login
+  const page = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
+  if (isNative && (page === "" || page === "index.html")) {
+    const hasToken = Boolean(localStorage.getItem("cogni_session_token"));
+    window.location.replace(hasToken ? "dashboard.html" : "login.html");
+  }
+}

@@ -22,12 +22,25 @@ async function startServer() {
   });
 
   if (!isProduction) {
+    const frontendDir = path.resolve(process.cwd(), "frontend");
+    app.use("/css", express.static(path.join(frontendDir, "css")));
+    app.use("/js", express.static(path.join(frontendDir, "js")));
+    app.use("/icons", express.static(path.join(frontendDir, "icons")));
+    app.get(["/manifest.webmanifest", "/sw.js", "/favicon.svg"], (req, res, next) => {
+      const target = path.join(frontendDir, req.path.replace(/^\/+/, ""));
+      if (fs.existsSync(target)) {
+        res.sendFile(target);
+        return;
+      }
+      next();
+    });
+
     const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
         allowedHosts: true,
-        hmr: process.env.DISABLE_HMR !== "true",
+        hmr: false,
       },
       appType: "mpa",
     });

@@ -2,12 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>AI Notes Generator & Editor - CogniStudy AI</title>
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CogniStudy AI">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
   <div class="ambient-glow-top-right"></div>
@@ -323,7 +330,8 @@
         </p>
         <div style="display: flex; gap: 8px;">
           <input type="text" id="share-link-input" class="glass-input" aria-label="Shareable note link" readonly value="">
-          <button class="btn btn-primary btn-sm" onclick="window.copyToClipboard(document.getElementById('share-link-input').value, 'Share link copied to clipboard!'); closeModal('modal-share');">Copy</button>
+          <button class="btn btn-secondary btn-sm" onclick="window.copyToClipboard(document.getElementById('share-link-input').value, 'Share link copied to clipboard!'); closeModal('modal-share');">Copy</button>
+          <button class="btn btn-primary btn-sm" onclick="window.shareStudyContent({ title: document.getElementById('output-note-title')?.textContent || 'CogniStudy AI Notes', text: document.getElementById('output-note-body')?.innerText?.slice(0, 400) || '', url: document.getElementById('share-link-input').value }); closeModal('modal-share');">Share ↗</button>
         </div>
       </div>
     </div>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>CogniStudy AI - Smart AI Study Assistant</title>
   <meta name="description" content="Next-gen AI learning platform to turn lengthy notes into clear summaries, interactive flashcards, and self-testing quizzes.">
   <meta property="og:title" content="CogniStudy AI - Smart AI Study Assistant">
@@ -12,6 +12,13 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/main.css">
   <link rel="stylesheet" href="css/components.css">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CogniStudy AI">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 </head>
 <body>
   <div class="ambient-glow-top-right"></div>
@@ -53,169 +60,76 @@
     </div>
   </nav>
 
-  <section class="hero-section">
-    <div class="container hero-grid">
-      <div>
-        <div class="badge badge-cyan" style="margin-bottom: 24px; padding: 6px 14px;">
-          <span class="dot-indicator cyan"></span>
-          NEXT-GEN AI LEARNING ASSISTANT
-        </div>
+  <section class="hero-stunning">
+    <div class="hero-stunning-orb" aria-hidden="true"></div>
 
-        <h1 class="hero-title">
-          Turn lengthy notes into <span class="text-gradient">clear summaries & quizzes.</span>
-        </h1>
+    <div class="hero-stunning-inner">
+      <div class="badge badge-cyan" style="margin-bottom: 24px; padding: 6px 14px;">
+        <span class="dot-indicator cyan"></span>
+        NEXT-GEN AI LEARNING ASSISTANT
+      </div>
 
-        <p class="hero-subtitle">
-          Make every study hour count. CogniStudy AI transforms dense academic lectures, readings, and textbooks into concise, structured insights and interactive self-testing quizzes.
-        </p>
+      <h1 class="hero-stunning-title">
+        Turn lengthy notes into
+        <br>
+        <span class="hero-underline-wrap">
+          clear summaries &amp; quizzes.
+          <svg viewBox="0 0 520 22" preserveAspectRatio="none" class="hero-underline-svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="hero-underline-gradient" x1="0" x2="1">
+                <stop stop-color="#78B8F9" />
+                <stop offset=".55" stop-color="#5667FF" />
+                <stop offset="1" stop-color="#4D2FF9" />
+              </linearGradient>
+            </defs>
+            <path pathLength="1" d="M6 14C120 4 300 3 514 12" class="hero-underline-path" />
+          </svg>
+        </span>
+      </h1>
 
-        <div style="display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 32px;">
-          <a href="notes.html" class="btn btn-primary btn-lg">
-            Start Summarizing ↗
-          </a>
-          <a href="quiz.html" class="btn btn-secondary btn-lg">
-            Try Quiz Generator ✦
-          </a>
-        </div>
+      <p class="hero-stunning-sub">
+        Make every study hour count. CogniStudy AI transforms dense academic lectures, readings, and textbooks into concise, structured insights and interactive self-testing quizzes.
+      </p>
 
-        <div style="display: flex; align-items: center; gap: 24px; color: var(--text-faint); font-size: 0.85rem; flex-wrap: wrap;">
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="color: var(--accent-emerald);">✓</span> Server-side Gemini AI models
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="color: var(--accent-emerald);">✓</span> Private student accounts
-          </div>
-          <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="color: var(--accent-emerald);">✓</span> 3D flashcards & revision tests
+      <div class="hero-stunning-ctas">
+        <a href="notes.html" class="hero-cta-primary">
+          <span class="hero-cta-sweep" aria-hidden="true"></span>
+          <span style="position: relative;">Start Summarizing ↗</span>
+        </a>
+        <a href="quiz.html" class="hero-cta-secondary">
+          Try Quiz Generator ✦
+        </a>
+      </div>
+
+      <div class="hero-composer-wrap">
+        <div class="hero-composer-backdrop" aria-hidden="true"></div>
+        <div class="hero-composer-box">
+          <div class="hero-composer-border" aria-hidden="true"></div>
+          <div class="hero-composer-row">
+            <div class="hero-composer-prompt">
+              Turn notes into <b id="hero-typing-thing">clear summaries</b><i class="hero-composer-caret" aria-hidden="true"></i>
+            </div>
+            <a href="notes.html" class="hero-composer-btn">
+              Start Summarizing ↗
+            </a>
           </div>
         </div>
       </div>
 
-      <div class="hero-preview-col" style="position: relative; padding: 20px 0;">
-        <div class="glass-card hero-card-tilted" style="padding: 24px; width: 92%; margin-left: auto; border-color: rgba(99, 102, 241, 0.25); box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5); transform: rotate(-2deg);">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <div style="width: 24px; height: 24px; border-radius: 6px; background: rgba(99, 102, 241, 0.2); display: flex; align-items: center; justify-content: center; font-size: 11px; color: #a855f7;">≡</div>
-              <span style="font-weight: 600; font-size: 0.9rem; color: #fff;">Original Notes</span>
-            </div>
-            <span style="color: var(--text-faint); font-size: 0.8rem;">•••</span>
-          </div>
-          
-          <div style="height: 8px; width: 90%; background: rgba(255, 255, 255, 0.15); border-radius: 4px; margin-bottom: 10px;"></div>
-          <div style="height: 8px; width: 75%; background: rgba(255, 255, 255, 0.1); border-radius: 4px; margin-bottom: 10px;"></div>
-          <div style="height: 8px; width: 85%; background: rgba(255, 255, 255, 0.1); border-radius: 4px; margin-bottom: 16px;"></div>
-
-          <div style="font-size: 0.72rem; color: var(--accent-cyan); font-weight: 600; letter-spacing: 0.05em;">
-            BIOLOGY • CHAPTER 04
-          </div>
+      <div class="hero-trust-row">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="color: var(--accent-emerald);">✓</span> Server-side Gemini AI models
         </div>
-
-        <div style="display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px 0;">
-          <div style="height: 1px; width: 50px; background: linear-gradient(90deg, transparent, var(--accent-cyan));"></div>
-          <span style="font-size: 0.72rem; font-weight: 700; color: var(--accent-cyan); letter-spacing: 0.1em; text-transform: uppercase;">AI PROCESSING</span>
-          <div style="height: 1px; width: 50px; background: linear-gradient(90deg, var(--accent-cyan), transparent);"></div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="color: var(--accent-emerald);">✓</span> Private student accounts
         </div>
-
-        <div class="glass-card hero-card-tilted" style="padding: 24px; width: 95%; margin: 0 auto; border-color: rgba(56, 189, 248, 0.35); box-shadow: 0 25px 50px rgba(0, 0, 0, 0.6); transform: rotate(1.5deg);">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;">
-            <div style="display: flex; align-items: center; gap: 8px;">
-              <span style="color: var(--accent-cyan); font-size: 14px;">✦</span>
-              <span style="font-weight: 700; font-size: 0.92rem; color: #fff;">Smart Summary & Quiz</span>
-              <span style="color: var(--accent-purple); font-size: 14px;">✦</span>
-            </div>
-            <span class="badge badge-emerald" style="font-size: 0.68rem; padding: 2px 8px;">ACTIVE</span>
-          </div>
-
-          <div style="height: 5px; width: 100%; background: rgba(255, 255, 255, 0.08); border-radius: 99px; margin-bottom: 14px; overflow: hidden;">
-            <div style="height: 100%; width: 78%; background: linear-gradient(90deg, #38bdf8, #818cf8, #c084fc); border-radius: 99px;"></div>
-          </div>
-
-          <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 16px;">
-            Photosynthesis converts photon energy into chemical ATP and NADPH inside thylakoid membranes, followed by Calvin cycle glucose synthesis...
-          </p>
-
-          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-            <span class="badge badge-cyan" style="font-size: 0.7rem;">Key insight</span>
-            <span class="badge badge-purple" style="font-size: 0.7rem;">Quiz Ready</span>
-            <span class="badge badge-emerald" style="font-size: 0.7rem;">3 min read</span>
-          </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="color: var(--accent-emerald);">✓</span> 3D flashcards &amp; revision tests
         </div>
       </div>
     </div>
-  </section>
 
-  <!-- Interactive Live Summarizer Demo Section -->
-  <section class="section-block">
-    <div class="container">
-      <div style="text-align: center; margin-bottom: 40px;">
-        <h2 class="section-title-lg" style="margin-bottom: 12px;">
-          Summarize with <span class="text-gradient">CogniStudy AI.</span>
-        </h2>
-        <p style="font-size: 1.05rem; color: var(--text-muted);">
-          Try the interactive preview below. Sign in to save summaries to your personal account.
-        </p>
-      </div>
-
-      <div class="split-two">
-        <div class="glass-panel panel-padded" style="padding: 28px; display: flex; flex-direction: column; justify-content: space-between;">
-          <div>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-              <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-faint); letter-spacing: 0.08em;">01 / INPUT</span>
-              <span class="badge badge-emerald">
-                <span class="dot-indicator emerald"></span> Ready
-              </span>
-            </div>
-            
-            <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 16px;">Your Notes</h3>
-
-            <textarea id="demo-notes-input" class="glass-textarea" rows="7" placeholder="Paste your study notes here to summarize with CogniStudy AI..."></textarea>
-            
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; margin-bottom: 16px;">
-              <span id="demo-char-count" style="font-size: 0.78rem; color: var(--text-faint);">0 / 12,000 characters</span>
-            </div>
-
-            <div class="dropzone" id="demo-dropzone" style="padding: 18px;">
-              <div class="dropzone-icon" style="width: 36px; height: 36px; margin-bottom: 8px;">↑</div>
-              <div style="font-weight: 600; font-size: 0.9rem; color: #fff;">Drag & drop a file or browse</div>
-              <div style="font-size: 0.78rem; color: var(--text-faint); margin-top: 4px;">Supports text notes and lecture transcripts</div>
-            </div>
-          </div>
-
-          <div style="margin-top: 20px; display: flex; gap: 12px;">
-            <button id="btn-demo-generate" class="btn btn-primary btn-full">
-              Generate AI Summary ✦
-            </button>
-          </div>
-        </div>
-
-        <div class="glass-panel panel-padded" style="padding: 28px; display: flex; flex-direction: column;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-faint); letter-spacing: 0.08em;">02 / OUTPUT</span>
-            <span class="badge badge-cyan">✦ LIVE AI</span>
-          </div>
-
-          <h3 style="font-size: 1.4rem; font-weight: 700; margin-bottom: 16px;">AI Summary</h3>
-
-          <div id="demo-output-empty" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 20px;">
-            <div style="width: 52px; height: 52px; border-radius: 14px; background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.25); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; color: var(--accent-cyan); font-size: 1.3rem;">
-              ✦
-            </div>
-            <h4 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 8px;">Your generated summary will appear here.</h4>
-            <p style="font-size: 0.88rem; color: var(--text-faint); max-width: 360px;">
-              Paste some notes and click <strong>Generate AI Summary</strong> to view the structured takeaways.
-            </p>
-          </div>
-
-          <div id="demo-output-result" style="display: none; flex: 1; overflow-y: auto; max-height: 380px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-              <span class="badge badge-purple">Structured Output</span>
-              <a href="notes.html" class="btn btn-secondary btn-sm">Open in Editor ↗</a>
-            </div>
-            <div id="demo-result-body" style="font-size: 0.92rem; color: var(--text-muted); line-height: 1.6;"></div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <div id="hero-crowd" class="hero-crowd" aria-hidden="true"></div>
   </section>
 
   <!-- Features Grid -->
@@ -557,6 +471,117 @@
           item.classList.toggle("open");
         });
       });
+
+      // Stunning Hero Typing + Animated Crowd Backdrop
+      const crowd = document.getElementById("hero-crowd");
+      const typingEl = document.getElementById("hero-typing-thing");
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (typingEl) {
+        const things = [
+          "clear summaries",
+          "self-testing quizzes",
+          "3D flashcards",
+          "visual mind maps",
+          "revision tests"
+        ];
+        let ti = 0, ci = things[0].length, deleting = false;
+        typingEl.textContent = things[0];
+        if (!reducedMotion) {
+          setInterval(() => {
+            const word = things[ti];
+            if (!deleting) {
+              ci++;
+              if (ci > word.length) {
+                deleting = true;
+                ci = word.length + 8;
+              }
+            } else {
+              ci--;
+              if (ci < 0) {
+                deleting = false;
+                ti = (ti + 1) % things.length;
+                ci = 0;
+              }
+            }
+            typingEl.textContent = word.slice(0, Math.max(0, Math.min(ci, word.length)));
+          }, 70);
+        }
+      }
+
+      if (crowd) {
+        const PEEPS = [
+          "381d6479-f5b5-49ca-82f3-474c87c62996",
+          "9df39fca-20db-4273-bf7e-488d04a13321",
+          "3c8ee64a-67b3-4a2c-84d5-c665c725e7c5",
+          "3ccafa92-f479-4885-a6fb-0af92993b7f6",
+          "735686b6-9bd5-4ab1-9fe6-59c50b5e2eb0",
+          "3f775475-8920-4f55-b7c1-16bf192a0b1f",
+          "b56ceaf5-7fb3-40a2-bb1a-d41c547c71ca",
+          "4bd0452d-b321-4488-b57a-0c52dc73ceb1",
+          "5d3553c5-a46f-4238-bcb5-02ff60b0f907",
+          "6669baf9-e6d8-476b-abd4-e3d52517aee8",
+          "2a2fffcb-9e4e-4610-a2ec-c2c334e29001",
+          "742a5c0b-c77f-4ab3-96eb-dbca387f5ff8",
+          "da0b3073-d6fd-46d2-a1f6-747fbfedf2b1",
+          "d9738cd5-9685-47c4-9eab-e004c4d83776",
+          "706557e0-8408-4b07-bcab-2968cf4c493e"
+        ].map((id) => `https://floo.design/api/a/${id}.svg`);
+
+        const people = [];
+        let mx = 0, tx = 0, last = performance.now();
+
+        const place = (person, anywhere = false) => {
+          person.t = 31 + Math.random() * 54;
+          const width = 120 + (person.t - 31.8) * 2.2;
+          person.dir = Math.random() < 0.5 ? 1 : -1;
+          person.speed = 108 / (9 + Math.random() * 27);
+          person.x = anywhere ? -5 + Math.random() * 110 : (person.dir > 0 ? -5 : 104);
+          person.depth = (person.t - 31) / 54;
+          person.wrapper.style.cssText = `position:absolute;left:0;will-change:transform;top:${person.t.toFixed(2)}%;width:${width.toFixed(1)}px;height:${(width * 1.35).toFixed(1)}px;z-index:${Math.floor(person.t)};`;
+          person.image.src = PEEPS[Math.floor(Math.random() * PEEPS.length)];
+          person.image.style.filter = `blur(${Math.max(0.04, (78 - person.t) * 0.05).toFixed(2)}px)`;
+          person.image.style.transform = `scaleX(${person.dir})`;
+        };
+
+        for (let i = 0; i < 48; i++) {
+          const wrapper = document.createElement("div");
+          const element = document.createElement("div");
+          element.style.cssText = "height:100%;width:100%;will-change:transform;backface-visibility:hidden;";
+          const img = document.createElement("img");
+          img.alt = "";
+          img.draggable = false;
+          img.decoding = "async";
+          img.style.cssText = "display:block;height:100%;width:100%;";
+          element.appendChild(img);
+          wrapper.appendChild(element);
+          crowd.appendChild(wrapper);
+          const person = { wrapper, element, image: img };
+          place(person, true);
+          people.push(person);
+        }
+
+        window.addEventListener("pointermove", (e) => {
+          tx = e.clientX / window.innerWidth - 0.5;
+        }, { passive: true });
+
+        const animateCrowd = (now) => {
+          const dt = Math.min(0.05, (now - last) / 1000);
+          last = now;
+          mx += (tx - mx) * 0.06;
+          people.forEach((person) => {
+            if (!reducedMotion) {
+              person.x += person.dir * person.speed * dt;
+              if (person.x > 104 || person.x < -6) place(person);
+            }
+            person.element.style.transform = `translate3d(calc(-50% + ${person.x.toFixed(2)}vw), -50%, 0)`;
+            person.wrapper.style.transform = `translate3d(${(-mx * person.depth * 3).toFixed(2)}vw, 0, 0)`;
+          });
+          if (!reducedMotion) requestAnimationFrame(animateCrowd);
+        };
+
+        if (!reducedMotion) requestAnimationFrame(animateCrowd);
+      }
     });
   </script>
 </body>

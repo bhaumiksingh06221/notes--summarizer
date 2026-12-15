@@ -77,6 +77,31 @@ function initFlashcardGenerator() {
     cardInner.addEventListener("click", () => {
       cardInner.classList.toggle("flipped");
     });
+
+    // Mobile swipe left/right to navigate cards
+    let touchStartX = 0;
+    let touchStartY = 0;
+    cardInner.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    cardInner.addEventListener("touchend", (e) => {
+      if (!e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0 && currentIndex < currentDeck.length - 1) {
+          currentIndex++;
+          resetFlipAndDisplay();
+        } else if (dx > 0 && currentIndex > 0) {
+          currentIndex--;
+          resetFlipAndDisplay();
+        }
+      }
+    }, { passive: true });
   }
 
   if (flipBtn && cardInner) {

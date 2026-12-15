@@ -7,16 +7,29 @@ function copyStaticAssets(): Plugin {
     name: 'copy-static-assets',
     closeBundle() {
       const distDir = path.resolve(import.meta.dirname, 'dist');
-      for (const directory of ['css', 'js']) {
+      for (const directory of ['css', 'js', 'icons']) {
         const src = path.resolve(import.meta.dirname, 'frontend', directory);
         const dest = path.resolve(distDir, directory);
         if (fs.existsSync(src)) {
           fs.cpSync(src, dest, { recursive: true });
         }
       }
-      const fav = path.resolve(import.meta.dirname, 'frontend/favicon.svg');
-      if (fs.existsSync(fav)) {
-        fs.copyFileSync(fav, path.resolve(distDir, 'favicon.svg'));
+      for (const fileName of ['favicon.svg', 'manifest.webmanifest', 'sw.js']) {
+        const srcFile = path.resolve(import.meta.dirname, 'frontend', fileName);
+        if (fs.existsSync(srcFile)) {
+          fs.copyFileSync(srcFile, path.resolve(distDir, fileName));
+        }
+      }
+      // Inject all Vite-hashed assets (CSS/JS/icons) into dist/sw.js so offline PWA has full styling
+      const swDest = path.resolve(distDir, 'sw.js');
+      const assetsDir = path.resolve(distDir, 'assets');
+      if (fs.existsSync(swDest) && fs.existsSync(assetsDir)) {
+        const assetUrls = fs
+          .readdirSync(assetsDir)
+          .map((file) => `,\n  "/assets/${file}"`)
+          .join('');
+        const swContent = fs.readFileSync(swDest, 'utf8').replace('  /* __VITE_ASSETS__ */', assetUrls);
+        fs.writeFileSync(swDest, swContent, 'utf8');
       }
     },
   };

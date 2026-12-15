@@ -1,8 +1,15 @@
 import type { Express } from "express";
 import { ApiError, type Profile } from "../types.ts";
 import type { Repository } from "../repository/repository.ts";
-import { authPayload, bearerToken, hashPassword, verifyPassword } from "../services/auth.ts";
-import { parseLogin, parseSignup, studentAvatar } from "../validation.ts";
+import {
+  authPayload,
+  bearerToken,
+  getGoogleAuthConfig,
+  hashPassword,
+  verifyGoogleIdToken,
+  verifyPassword,
+} from "../services/auth.ts";
+import { isValidEmail, normalizeEmail, parseLogin, parseSignup, studentAvatar } from "../validation.ts";
 
 export function registerAuthRoutes(app: Express, repository: Repository): void {
   app.post("/api/signup", async (request, response, next) => {
@@ -44,22 +51,56 @@ export function registerAuthRoutes(app: Express, repository: Repository): void {
     }
   });
 
+  app.get("/api/auth/google/config", (_request, response) => {
+    response.json(getGoogleAuthConfig());
+  });
+
   app.post("/api/auth/google", async (request, response, next) => {
     try {
-      const email = typeof request.body?.email === "string" ? request.body.email.trim().toLowerCase() : "";
-      const name = typeof request.body?.name === "string" ? request.body.name.trim() : "Google Student";
-      const uid = typeof request.body?.uid === "string" ? request.body.uid.trim() : "";
-      if (!email || !uid) {
-        throw new ApiError(400, "INVALID_FIELDS", "email and uid are required for Google authentication.");
+      const idToken =
+        typeof request.body?.credential === "string"
+          ? request.body.credential.trim()
+          : typeof request.body?.idToken === "string"
+            ? request.body.idToken.trim()
+            : "";
+
+      let email: string;
+      let name: string;
+      let uid: string;
+      let verifiedByGoogle = false;
+
+      if (idToken) {
+        const googleUser = await verifyGoogleIdToken(idToken, getGoogleAuthConfig().clientId);
+        email = googleUser.email;
+        name = googleUser.name;
+        uid = googleUser.uid;
+        verifiedByGoogle = true;
+      } else {
+        email = typeof request.body?.email === "string" ? normalizeEmail(request.body.email) : "";
+        uid = typeof request.body?.uid === "string" ? request.body.uid.trim() : "";
+        const rawName = typeof request.body?.name === "string" ? request.body.name.trim() : "";
+        name = rawName || (email ? email.split("@")[0] : "") || "Google Student";
+
+        if (!email || !uid) {
+          throw new ApiError(
+            400,
+            "INVALID_FIELDS",
+            "email and uid (or Google credential/idToken) are required for Google authentication.",
+          );
+        }
+        if (!isValidEmail(email)) {
+          throw new ApiError(400, "INVALID_FIELD", "email must be a valid email address.");
+        }
       }
+
       const existing = await repository.findStudentByEmail(email);
       let student: { id: string; profile: Profile };
       if (existing) {
-        if (!existing.passwordHash.startsWith("google-oauth-")) {
+        if (!verifiedByGoogle && !existing.passwordHash.startsWith("google-oauth-")) {
           throw new ApiError(
             409,
             "ACCOUNT_EXISTS_PASSWORD",
-            "An account with this email was registered using password authentication. Please sign in with your email and password."
+            "An account with this email was registered using password authentication. Please sign in with your email and password.",
           );
         }
         student = existing;
@@ -75,8 +116,12 @@ export function registerAuthRoutes(app: Express, repository: Repository): void {
           avatar: studentAvatar(name),
         });
       }
+
       const token = await repository.createSession(student.id);
-      response.json(authPayload(token, student.profile));
+      response.json({
+        ...authPayload(token, student.profile),
+        isNewUser: !existing,
+      });
     } catch (error) {
       next(error);
     }
