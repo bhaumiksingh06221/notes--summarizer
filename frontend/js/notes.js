@@ -15,6 +15,27 @@ function updateShareLinkInput() {
   }
 }
 
+function updateNoteStats(text) {
+  const statsEl = document.getElementById("notes-read-stats");
+  const badgeEl = document.getElementById("ai-engine-badge");
+  const clean = String(text || "").trim();
+  const words = clean ? clean.split(/\s+/).length : 0;
+  const mins = Math.max(1, Math.ceil(words / 200));
+  if (statsEl) {
+    statsEl.textContent = `${words.toLocaleString()} words • ~${mins} min read`;
+  }
+  if (badgeEl) {
+    badgeEl.style.display = "inline-flex";
+    if (window.store?.lastAiProvider === "local") {
+      badgeEl.textContent = "⚡ Smart Local Engine";
+      badgeEl.title = "Generated locally. Add a personal Gemini API key in Profile Settings for cloud Gemini.";
+    } else {
+      badgeEl.textContent = "✦ Gemini AI";
+      badgeEl.title = "Generated via Gemini AI";
+    }
+  }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
   initNotesGenerator();
   initNotesEditor();
@@ -200,6 +221,57 @@ async function extractTextFromPdf(file) {
   const initialMode = new URLSearchParams(window.location.search).get("mode") === "doc" ? "doc" : "text";
   setInputTab(initialMode);
 
+  // Sample study templates
+  const sampleBtn = document.getElementById("btn-sample-notes");
+  const sampleMenu = document.getElementById("menu-sample-notes");
+  const samples = {
+    biology: `Cellular respiration is the metabolic pathway by which cells convert biochemical energy from nutrients such as glucose into adenosine triphosphate (ATP), releasing waste products. The process begins with glycolysis in the cytoplasm, where one molecule of glucose (6 carbons) is split into two molecules of pyruvate (3 carbons), yielding a net gain of 2 ATP and 2 NADH. In the presence of oxygen, pyruvate enters the mitochondria and is converted into Acetyl-CoA before entering the Citric Acid Cycle (Krebs Cycle), which generates NADH, FADH2, and CO2. Finally, oxidative phosphorylation via the electron transport chain uses the proton gradient across the inner mitochondrial membrane to drive ATP synthase, producing roughly 30 to 34 ATP per glucose molecule.`,
+    cs: `An Operating System (OS) manages computer hardware, software resources, and provides common services for computer programs. Process scheduling determines which ready process is assigned to the CPU using algorithms such as First-Come First-Served (FCFS), Shortest Job Next (SJN), and Round Robin (RR) with a fixed time quantum. Virtual memory separates logical memory seen by applications from physical RAM using paging and page tables, allowing systems to execute programs larger than physical memory while isolating process address spaces. Deadlock occurs when a set of processes are blocked because each process holds a resource and waits for another resource held by another process, characterized by four Coffman conditions: mutual exclusion, hold and wait, no preemption, and circular wait.`,
+    history: `The Industrial Revolution began in Great Britain during the late 18th century and transformed agrarian economies into industrialized, urban societies. Key technological innovations included James Watt's improved steam engine, mechanized textile spinning frames, and the Bessemer steel process. Rapid expansion of railways and canals lowered transportation costs and connected regional markets. While industrial output and productivity surged, factory workers often faced long hours, unsafe working conditions, and crowded urban housing, which eventually spurred labor unions, factory reform acts, and modern economic theory.`
+  };
+
+  if (sampleBtn && sampleMenu) {
+    sampleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      sampleMenu.classList.toggle("show");
+    });
+    sampleMenu.querySelectorAll("[data-sample]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const key = btn.getAttribute("data-sample");
+        sampleMenu.classList.remove("show");
+        if (samples[key]) {
+          setInputTab("text");
+          notesTextarea.value = samples[key];
+          notesTextarea.dispatchEvent(new Event("input"));
+          window.showToast("Sample study material loaded!", "info");
+        }
+      });
+    });
+  }
+
+  // Quick focus pills synced with #option-focus
+  const focusSelect = document.getElementById("option-focus");
+  const focusPills = document.querySelectorAll("[data-focus-pill]");
+  function syncFocusPills(val) {
+    focusPills.forEach((pill) => {
+      const isMatch = pill.getAttribute("data-focus-pill") === val;
+      pill.classList.toggle("active", isMatch);
+      pill.style.borderColor = isMatch ? "var(--accent-cyan)" : "";
+      pill.style.color = isMatch ? "var(--accent-cyan)" : "";
+    });
+  }
+  focusPills.forEach((pill) => {
+    pill.addEventListener("click", () => {
+      const val = pill.getAttribute("data-focus-pill") || "standard";
+      if (focusSelect) focusSelect.value = val;
+      syncFocusPills(val);
+    });
+  });
+  if (focusSelect) {
+    focusSelect.addEventListener("change", () => syncFocusPills(focusSelect.value));
+    syncFocusPills(focusSelect.value);
+  }
+
   document.querySelectorAll("[data-input-tab]").forEach(tab => {
     tab.addEventListener("click", () => {
       const mode = tab.getAttribute("data-input-tab");
@@ -243,13 +315,19 @@ async function extractTextFromPdf(file) {
       const lengthVal = document.getElementById("option-length")?.value || "medium";
       const difficultyVal = document.getElementById("option-difficulty")?.value || "intermediate";
       const styleVal = document.getElementById("option-style")?.value || "detailed";
+      const focusVal = document.getElementById("option-focus")?.value || "standard";
+      const languageVal = document.getElementById("option-language")?.value || "standard";
+      const includeQuestionsVal = Boolean(document.getElementById("option-include-questions")?.checked);
 
       generateBtn.disabled = true;
       try {
         const summary = await window.store.summarizeNotes(content, {
           length: lengthVal,
           difficulty: difficultyVal,
-          style: styleVal
+          style: styleVal,
+          focus: focusVal,
+          language: languageVal,
+          includeQuestions: includeQuestionsVal
         });
 
         clearInterval(stepInterval);
@@ -267,9 +345,15 @@ async function extractTextFromPdf(file) {
           if (editorEl) {
             editorEl.innerHTML = renderMarkdownToHtml(summary);
           }
+          updateNoteStats(editorEl?.innerText || summary);
           updateShareLinkInput();
         }
-        window.showToast("Summary generated!", "success");
+        window.showToast(
+          window.store.lastAiProvider === "local"
+            ? "Summary generated with Smart Local Engine!"
+            : "Summary generated with Gemini AI!",
+          "success"
+        );
       } catch (error) {
         clearInterval(stepInterval);
         if (loadingState) loadingState.style.display = "none";
@@ -279,6 +363,27 @@ async function extractTextFromPdf(file) {
         generateBtn.disabled = false;
       }
     });
+  }
+}
+
+function updateNoteStats(text) {
+  const statsEl = document.getElementById("notes-read-stats");
+  const badgeEl = document.getElementById("ai-engine-badge");
+  const clean = String(text || "").trim();
+  const words = clean ? clean.split(/\s+/).length : 0;
+  const mins = Math.max(1, Math.ceil(words / 200));
+  if (statsEl) {
+    statsEl.textContent = `${words.toLocaleString()} words • ~${mins} min read`;
+  }
+  if (badgeEl) {
+    badgeEl.style.display = "inline-flex";
+    if (window.store?.lastAiProvider === "local") {
+      badgeEl.textContent = "⚡ Smart Local Engine";
+      badgeEl.title = "Generated locally. Add a personal Gemini API key in Profile Settings for cloud Gemini.";
+    } else {
+      badgeEl.textContent = "✦ Gemini AI";
+      badgeEl.title = "Generated via Gemini AI";
+    }
   }
 }
 
@@ -411,6 +516,40 @@ function initNotesEditor() {
     });
   }
 
+  const downloadMdBtn = document.getElementById("btn-download-md");
+  if (downloadMdBtn) {
+    downloadMdBtn.addEventListener("click", () => {
+      const title = document.getElementById("generated-notes-title")?.textContent || "Notes";
+      const mdContent = `# ${title}\n\n${editorEl.innerText}`;
+      const blob = new Blob([mdContent], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${title.replace(/\s+/g, "_")}.md`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      window.showToast("Downloaded notes as Markdown (.md)!", "info");
+    });
+  }
+
+  const printBtn = document.getElementById("btn-print-notes");
+  if (printBtn) {
+    printBtn.addEventListener("click", () => {
+      const title = document.getElementById("generated-notes-title")?.textContent || "Study Notes";
+      const printWin = window.open("", "_blank", "width=850,height=700");
+      if (!printWin) {
+        window.print();
+        return;
+      }
+      printWin.document.write(`<!DOCTYPE html><html><head><title>${escapeHtml(title)}</title><style>body{font-family:system-ui,-apple-system,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#111;line-height:1.6;}h1,h2,h3,h4{color:#0f172a;margin-top:20px;}ul{padding-left:20px;}li{margin-bottom:6px;}</style></head><body><h1>${escapeHtml(title)}</h1>${editorEl.innerHTML}</body></html>`);
+      printWin.document.close();
+      printWin.focus();
+      printWin.print();
+    });
+  }
+
   const makeMindMapBtn = document.getElementById("btn-convert-mindmap");
   if (makeMindMapBtn) {
     makeMindMapBtn.addEventListener("click", () => {
@@ -453,6 +592,27 @@ function initNotesEditor() {
   }
 }
 
+function updateNoteStats(text) {
+  const statsEl = document.getElementById("notes-read-stats");
+  const badgeEl = document.getElementById("ai-engine-badge");
+  const clean = String(text || "").trim();
+  const words = clean ? clean.split(/\s+/).length : 0;
+  const mins = Math.max(1, Math.ceil(words / 200));
+  if (statsEl) {
+    statsEl.textContent = `${words.toLocaleString()} words • ~${mins} min read`;
+  }
+  if (badgeEl) {
+    badgeEl.style.display = "inline-flex";
+    if (window.store?.lastAiProvider === "local") {
+      badgeEl.textContent = "⚡ Smart Local Engine";
+      badgeEl.title = "Generated locally. Add a personal Gemini API key in Profile Settings for cloud Gemini.";
+    } else {
+      badgeEl.textContent = "✦ Gemini AI";
+      badgeEl.title = "Generated via Gemini AI";
+    }
+  }
+}
+
 async function handleAiTransformation(action) {
   const editorEl = document.getElementById("notes-editor-content");
   if (!editorEl) return;
@@ -488,6 +648,27 @@ async function handleAiTransformation(action) {
   }
 }
 
+function updateNoteStats(text) {
+  const statsEl = document.getElementById("notes-read-stats");
+  const badgeEl = document.getElementById("ai-engine-badge");
+  const clean = String(text || "").trim();
+  const words = clean ? clean.split(/\s+/).length : 0;
+  const mins = Math.max(1, Math.ceil(words / 200));
+  if (statsEl) {
+    statsEl.textContent = `${words.toLocaleString()} words • ~${mins} min read`;
+  }
+  if (badgeEl) {
+    badgeEl.style.display = "inline-flex";
+    if (window.store?.lastAiProvider === "local") {
+      badgeEl.textContent = "⚡ Smart Local Engine";
+      badgeEl.title = "Generated locally. Add a personal Gemini API key in Profile Settings for cloud Gemini.";
+    } else {
+      badgeEl.textContent = "✦ Gemini AI";
+      badgeEl.title = "Generated via Gemini AI";
+    }
+  }
+}
+
 function checkUrlParamsForEdit() {
   const params = new URLSearchParams(window.location.search);
   const noteId = params.get("id");
@@ -507,6 +688,27 @@ function checkUrlParamsForEdit() {
       window.showToast(`Loaded "${item.title}" for editing`, "info");
     } else {
       window.showToast("Note not found in your Library.", "info");
+    }
+  }
+}
+
+function updateNoteStats(text) {
+  const statsEl = document.getElementById("notes-read-stats");
+  const badgeEl = document.getElementById("ai-engine-badge");
+  const clean = String(text || "").trim();
+  const words = clean ? clean.split(/\s+/).length : 0;
+  const mins = Math.max(1, Math.ceil(words / 200));
+  if (statsEl) {
+    statsEl.textContent = `${words.toLocaleString()} words • ~${mins} min read`;
+  }
+  if (badgeEl) {
+    badgeEl.style.display = "inline-flex";
+    if (window.store?.lastAiProvider === "local") {
+      badgeEl.textContent = "⚡ Smart Local Engine";
+      badgeEl.title = "Generated locally. Add a personal Gemini API key in Profile Settings for cloud Gemini.";
+    } else {
+      badgeEl.textContent = "✦ Gemini AI";
+      badgeEl.title = "Generated via Gemini AI";
     }
   }
 }

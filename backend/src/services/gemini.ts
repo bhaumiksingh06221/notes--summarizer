@@ -165,10 +165,35 @@ export class GeminiStudyAi implements StudyAi {
         ? "Audience: Advanced undergraduate or research examination level using precise academic terminology."
         : "Audience: College undergraduate study level.";
 
+    const focusDirective =
+      options?.focus === "cornell"
+        ? "Structure: Use the Cornell Notes method with a 'Cue Questions' section, a 'Detailed Notes' section, and a 'Bottom-Line Summary' section."
+        : options?.focus === "qa"
+        ? "Structure: Format as a Question & Answer study guide pairing high-yield questions with concise, accurate answers."
+        : options?.focus === "terms"
+        ? "Structure: Focus on Key Terms, Definitions, and Core Concepts with clear examples."
+        : options?.focus === "steps"
+        ? "Structure: Break down processes and mechanisms into numbered step-by-step workflows."
+        : "";
+
+    const languageDirective =
+      options?.language === "simple"
+        ? "Tone: Clear, everyday plain English avoiding unnecessary jargon."
+        : options?.language === "academic"
+        ? "Tone: Formal academic prose suitable for university exams and research."
+        : "";
+
+    const questionsDirective = options?.includeQuestions
+      ? "Include a 'Self-Check Practice Questions' section with 3 short review questions at the end."
+      : "";
+
     const systemInstruction = `You are CogniStudy AI Tutor, an expert academic study assistant.
 ${lengthDirective}
 ${styleDirective}
 ${difficultyDirective}
+${focusDirective}
+${languageDirective}
+${questionsDirective}
 Return clean, readable text with markdown formatting (headings, bullet points, bold highlights) for optimal study clarity.`;
 
     return this.generateText(`Summarize the following study material:\n\n${text}`, { systemInstruction });
@@ -264,6 +289,12 @@ Do not wrap the JSON in markdown code blocks.`,
       directive = "Rephrase this content in polished, rigorous academic language suitable for exam revision.";
     } else if (action === "key-takeaways") {
       directive = "Extract the most critical exam takeaways, definitions, and key points in concise bullet points.";
+    } else if (action === "key-terms") {
+      directive = "Extract all key terms and technical vocabulary from the text, each followed by a clear, concise definition.";
+    } else if (action === "cornell-cues") {
+      directive = "Convert these notes into Cornell-style Cue Questions paired with brief recall answers.";
+    } else if (action === "checklist") {
+      directive = "Convert these notes into an actionable study revision checklist with clear milestones.";
     }
 
     return this.generateText(`${directive}\n\n[SOURCE NOTES]:\n${text}`);

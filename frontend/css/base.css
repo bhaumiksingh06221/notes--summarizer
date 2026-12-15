@@ -288,3 +288,22 @@
   border: var(--glass-border-light);
   box-shadow: var(--glass-shadow-lg), 0 0 20px rgba(0, 0, 0, 0.5);
 }
+
+/* Native Mobile / Capacitor WebView Polish */
+html,
+body {
+  overscroll-behavior-y: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+a,
+button,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}

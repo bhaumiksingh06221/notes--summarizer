@@ -194,6 +194,21 @@
               </div>
             </div>
 
+            <div class="glass-card" style="padding: 24px;">
+              <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 8px;">
+                <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff;">Personal Gemini API Key (Optional)</h2>
+                <span id="gemini-key-status-badge" class="badge badge-purple" style="font-size: 0.75rem;">Using Server / Local</span>
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.5;">
+                If the shared server Gemini key hits a billing or free-tier limit (403), paste your own Google AI Studio API key here. Stored only in your browser.
+              </p>
+              <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                <input type="password" id="input-gemini-api-key" class="glass-input" placeholder="AIza..." style="flex: 1; min-width: 220px;">
+                <button id="btn-save-gemini-key" type="button" class="btn btn-primary btn-sm">Save Key</button>
+                <button id="btn-clear-gemini-key" type="button" class="btn btn-ghost btn-sm" style="color: var(--text-faint);">Clear</button>
+              </div>
+            </div>
+
                         <div class="glass-card" style="padding: 24px;">
               <h2 style="font-size: 1.15rem; font-weight: 700; color: #fff; margin-bottom: 12px;">Google Calendar Revision Sync</h2>
               <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5;">

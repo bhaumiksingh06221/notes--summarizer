@@ -79,6 +79,8 @@ function initCommandPalette() {
     { label: "Active Recall Flashcards", hint: "Study", href: "flashcards.html" },
     { label: "Comprehensive Quiz", hint: "Test", href: "quiz.html" },
     { label: "AI Mind Map", hint: "Visualize", href: "mindmap.html" },
+    { label: "Study Planner & Timer", hint: "Focus", href: "planner.html" },
+    { label: "Study Analytics", hint: "Insights", href: "analytics.html" },
     { label: "Full Study Library", hint: "Vault", href: "library.html" },
     { label: "Student Profile & Settings", hint: "Account", href: "profile.html" },
     { label: "Help & Documentation", hint: "FAQ", href: "help.html" },
@@ -518,12 +520,14 @@ function initOfflineState() {
     banner = document.createElement("div");
     banner.className = "offline-banner";
     banner.textContent = "You are currently offline. Local study cache is active; server sync is paused.";
+    banner.hidden = navigator.onLine;
     const nav = document.querySelector(".app-navbar");
     if (nav && nav.parentNode) {
       nav.parentNode.insertBefore(banner, nav.nextSibling);
     }
   }
   if (!navigator.onLine) {
+    banner.hidden = false;
     banner.classList.add("active");
     if (window.store && typeof window.store.updateOfflineBannerText === "function") {
       window.store.updateOfflineBannerText(banner);
@@ -879,8 +883,20 @@ function initAiAssistantWidget() {
    ========================================================================== */
 function initPwaApp() {
   const isNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+  const isLocalhost = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
   if (!isNative && "serviceWorker" in navigator) {
     window.addEventListener("load", () => {
+      if (isLocalhost) {
+        navigator.serviceWorker.getRegistrations().then((regs) => {
+          regs.forEach((reg) => reg.unregister().catch(() => {}));
+        }).catch(() => {});
+        if ("caches" in window) {
+          caches.keys().then((keys) => {
+            keys.forEach((key) => caches.delete(key).catch(() => {}));
+          }).catch(() => {});
+        }
+        return;
+      }
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     });
   }

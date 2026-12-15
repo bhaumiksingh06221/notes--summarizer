@@ -126,6 +126,9 @@ export interface SummaryOptions {
   length?: "short" | "medium" | "comprehensive";
   difficulty?: "beginner" | "intermediate" | "advanced";
   style?: "detailed" | "bulleted" | "cheatsheet";
+  focus?: "standard" | "cornell" | "qa" | "terms" | "steps";
+  includeQuestions?: boolean;
+  language?: "standard" | "simple" | "academic";
 }
 
 export interface StudyAi {

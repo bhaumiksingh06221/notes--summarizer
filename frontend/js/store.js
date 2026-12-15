@@ -305,9 +305,11 @@ class StudyStore {
     const token = this.getToken();
     const base = getApiBaseUrl();
     const url = path.startsWith("http") ? path : `${base}${path}`;
+    const customGeminiKey = (safeGet("cognistudy_gemini_key") || "").trim();
     const headers = {
       ...(options.body ? { "Content-Type": "application/json" } : {}),
       ...(token && !this.isLocalToken(token) ? { Authorization: `Bearer ${token}` } : {}),
+      ...(customGeminiKey && path.startsWith("/api/") ? { "x-gemini-api-key": customGeminiKey } : {}),
       ...options.headers
     };
 
@@ -960,6 +962,23 @@ class StudyStore {
     return this.getUser();
   }
 
+  shouldFallbackToLocalAi(err) {
+    if (!err) return true;
+    if (err.isBackendOffline) return true;
+    const fallbackCodes = new Set([
+      "GEMINI_NOT_CONFIGURED",
+      "GEMINI_PERMISSION_DENIED",
+      "GEMINI_PROVIDER_ERROR",
+      "GEMINI_EMPTY_RESPONSE",
+      "RATE_LIMITED",
+    ]);
+    if (err.code && fallbackCodes.has(err.code)) return true;
+    if (err.status === 403 || err.status === 429 || (err.status && err.status >= 500)) return true;
+    const msg = String(err.message || "");
+    if (/PERMISSION_DENIED|GEMINI_NOT_CONFIGURED|free tier is not available|quota|403/i.test(msg)) return true;
+    return false;
+  }
+
   async summarizeNotes(text, options = {}) {
     const trimmed = String(text || "").trim();
     if (trimmed.length < 20) {
@@ -972,15 +991,21 @@ class StudyStore {
           text: trimmed.slice(0, 25000),
           length: options.length || "medium",
           difficulty: options.difficulty || "intermediate",
-          style: options.style || "detailed"
+          style: options.style || "detailed",
+          focus: options.focus || "standard",
+          language: options.language || "standard",
+          includeQuestions: Boolean(options.includeQuestions)
         })
       });
-      if (result && result.summary) return result.summary;
+      if (result && result.summary) {
+        this.lastAiProvider = "gemini";
+        return result.summary;
+      }
     } catch (err) {
-      if (err.code === "GEMINI_NOT_CONFIGURED") throw err;
-      if (!err.isBackendOffline && err.status && err.status < 500) throw err;
+      if (!this.shouldFallbackToLocalAi(err)) throw err;
       console.warn("Backend summarize fallback:", err);
     }
+    this.lastAiProvider = "local";
     return this.synthesizeClientSummary(trimmed, options);
   }
 
@@ -990,23 +1015,63 @@ class StudyStore {
     const limit = options.length === "short" ? 4 : options.length === "comprehensive" ? 10 : 6;
     const selected = sentences.slice(0, limit);
     const words = clean.match(/\b[A-Z][a-zA-Z-]{3,}\b/g) || [];
-    const keyTerms = [...new Set(words)].slice(0, 6);
+    const keyTerms = [...new Set(words)].slice(0, 8);
+    const questionBlock = options.includeQuestions
+      ? `\n\n### Self-Check Practice Questions\n` +
+        `1. What is the primary mechanism or thesis described in "${selected[0]?.slice(0, 70) || "this topic"}"?\n` +
+        `2. How do **${keyTerms[0] || "the core concepts"}** and **${keyTerms[1] || "supporting details"}** relate to each other?\n` +
+        `3. Summarize the main takeaway in your own words without looking at your notes.`
+      : "";
+
+    if (options.focus === "cornell") {
+      const cues = selected.slice(0, 4).map((s, idx) => `- **Cue ${idx + 1}:** What explains *${s.split(" ").slice(0, 5).join(" ")}...*?`);
+      return `## Cornell Study Notes\n\n` +
+        `### Cue Questions\n` + cues.join("\n") +
+        `\n\n### Detailed Notes\n` + selected.map((s) => `- ${s}`).join("\n") +
+        `\n\n### Bottom-Line Summary\n${selected.slice(0, 2).join(" ")}` +
+        questionBlock;
+    }
+
+    if (options.focus === "qa") {
+      const qaPairs = selected.slice(0, 5).map((s, idx) => {
+        const term = keyTerms[idx] || `Concept ${idx + 1}`;
+        return `**Q${idx + 1}: What should you know about ${term}?**\n- ${s}`;
+      });
+      return `## Question & Answer Study Guide\n\n` + qaPairs.join("\n\n") + questionBlock;
+    }
+
+    if (options.focus === "terms") {
+      const termLines = keyTerms.length
+        ? keyTerms.map((t, i) => `- **${t}**: ${selected[i % selected.length] || "Key concept highlighted in the study material."}`)
+        : selected.slice(0, 5).map((s, i) => `- **Key Point ${i + 1}**: ${s}`);
+      return `## Key Terms & Definitions\n\n` + termLines.join("\n") + questionBlock;
+    }
+
+    if (options.focus === "steps") {
+      return `## Step-by-Step Breakdown\n\n` +
+        selected.map((s, idx) => `${idx + 1}. ${s}`).join("\n") +
+        (keyTerms.length ? `\n\n### Key Terms\n- **${keyTerms.join("** • **")}**` : "") +
+        questionBlock;
+    }
 
     if (options.style === "bulleted") {
       return `## Key Study Summary\n\n` +
         selected.map((s) => `- ${s}`).join("\n") +
-        (keyTerms.length ? `\n\n### Core Terms\n- **${keyTerms.join("** • **")}**` : "");
+        (keyTerms.length ? `\n\n### Core Terms\n- **${keyTerms.join("** • **")}**` : "") +
+        questionBlock;
     }
     if (options.style === "cheatsheet") {
       return `## Rapid-Recall Exam Cheatsheet\n\n` +
         `### Core Takeaways\n` +
         selected.slice(0, 5).map((s) => `- ${s}`).join("\n") +
-        (keyTerms.length ? `\n\n### High-Yield Vocabulary\n` + keyTerms.map((t) => `- **${t}**: Essential concept from source text.`).join("\n") : "");
+        (keyTerms.length ? `\n\n### High-Yield Vocabulary\n` + keyTerms.map((t) => `- **${t}**: Essential concept from source text.`).join("\n") : "") +
+        questionBlock;
     }
     return `## Executive Overview\n\n${selected.slice(0, 2).join(" ")}\n\n` +
       `### Key Concepts & Points\n` +
       selected.slice(2).map((s) => `- ${s}`).join("\n") +
-      (keyTerms.length ? `\n\n### Essential Terminology\n- **${keyTerms.join("**, **")}**` : "");
+      (keyTerms.length ? `\n\n### Essential Terminology\n- **${keyTerms.join("**, **")}**` : "") +
+      questionBlock;
   }
 
   async generateFlashcards(topic, count, difficulty, sourceText) {
@@ -1022,6 +1087,7 @@ class StudyStore {
         })
       });
       if (result && Array.isArray(result.cards) && result.cards.length > 0) {
+        this.lastAiProvider = "gemini";
         return result.cards.map((c, idx) => ({
           id: c.id || `card_${Date.now()}_${idx}`,
           question: String(c.question || c.front || `Concept ${idx + 1}: ${topic}`),
@@ -1029,9 +1095,10 @@ class StudyStore {
         }));
       }
     } catch (err) {
-      if (err.code === "GEMINI_NOT_CONFIGURED") throw err;
+      if (!this.shouldFallbackToLocalAi(err)) throw err;
       console.warn("Flashcard generation fallback active:", err);
     }
+    this.lastAiProvider = "local";
     return this.synthesizeClientFlashcards(topic, cardCount, difficulty, sourceText);
   }
 
@@ -1048,6 +1115,7 @@ class StudyStore {
         })
       });
       if (result && Array.isArray(result.questions) && result.questions.length > 0) {
+        this.lastAiProvider = "gemini";
         return result.questions.map((q, idx) => ({
           id: q.id || `q_${Date.now()}_${idx}`,
           question: String(q.question || ""),
@@ -1057,9 +1125,10 @@ class StudyStore {
         }));
       }
     } catch (err) {
-      if (err.code === "GEMINI_NOT_CONFIGURED") throw err;
+      if (!this.shouldFallbackToLocalAi(err)) throw err;
       console.warn("Quiz generation fallback active:", err);
     }
+    this.lastAiProvider = "local";
     return this.synthesizeClientQuiz(topic, qCount, difficulty, sourceText);
   }
 
@@ -1069,11 +1138,15 @@ class StudyStore {
         method: "POST",
         body: JSON.stringify({ text: String(text || "").slice(0, 25000), action })
       });
-      if (result && result.transformed) return result.transformed;
+      if (result && result.transformed) {
+        this.lastAiProvider = "gemini";
+        return result.transformed;
+      }
     } catch (err) {
-      if (err.code === "GEMINI_NOT_CONFIGURED") throw err;
+      if (!this.shouldFallbackToLocalAi(err)) throw err;
       console.warn("Transform fallback active:", err);
     }
+    this.lastAiProvider = "local";
     return this.synthesizeClientTransform(text, action);
   }
 
@@ -1087,11 +1160,15 @@ class StudyStore {
           depth: Number(depth) || 3
         })
       });
-      if (result && result.mindmap) return result.mindmap;
+      if (result && result.mindmap) {
+        this.lastAiProvider = "gemini";
+        return result.mindmap;
+      }
     } catch (err) {
-      if (err.code === "GEMINI_NOT_CONFIGURED") throw err;
+      if (!this.shouldFallbackToLocalAi(err)) throw err;
       console.warn("Mind map fallback active:", err);
     }
+    this.lastAiProvider = "local";
     return this.synthesizeClientMindMap(topic, text, depth);
   }
 
@@ -1200,13 +1277,16 @@ class StudyStore {
           ...(controller ? { signal: controller.signal } : {})
         });
         if (result && typeof result.reply === "string" && result.reply.trim()) {
+          this.lastAiProvider = "gemini";
           return result.reply.trim();
         }
         lastError = new Error("The AI assistant returned an empty reply. Please try asking again.");
       } catch (err) {
         lastError = err;
-        if (err.code === "GEMINI_NOT_CONFIGURED") {
-          throw err;
+        if (this.shouldFallbackToLocalAi(err)) {
+          console.warn("AI chat fallback active:", err);
+          this.lastAiProvider = "local";
+          return this.synthesizeTutorResponse(message, context);
         }
         if (err.status && err.status >= 400 && err.status < 500 && !err.isBackendOffline) {
           throw err;
@@ -1221,8 +1301,9 @@ class StudyStore {
       }
     }
 
-    if (lastError && lastError.isBackendOffline) {
-      throw new Error("Could not reach the backend AI service (/api/ai/chat). Please refresh or verify the app server is running.");
+    if (this.shouldFallbackToLocalAi(lastError)) {
+      this.lastAiProvider = "local";
+      return this.synthesizeTutorResponse(message, context);
     }
     throw lastError || new Error("Unable to receive a response from the AI assistant. Please try again.");
   }
@@ -1446,6 +1527,15 @@ class StudyStore {
     }
     if (action === "key-takeaways") {
       return this.synthesizeClientSummary(raw, { length: "short", style: "bulleted" });
+    }
+    if (action === "key-terms") {
+      return this.synthesizeClientSummary(raw, { focus: "terms", length: "medium" });
+    }
+    if (action === "cornell-cues") {
+      return this.synthesizeClientSummary(raw, { focus: "cornell", length: "medium" });
+    }
+    if (action === "checklist") {
+      return `### Study Revision Checklist\n\n` + sentences.slice(0, 8).map((s) => `- [ ] Review: ${s}`).join("\n");
     }
     return raw;
   }

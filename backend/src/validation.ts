@@ -1,4 +1,4 @@
-import { ApiError, type Activity, type ChatRequest, type FlashcardRequest, type MindMapNode, type MindMapRequest, type Profile, type QuizQuestion, type QuizRequest, type StudyItem } from "./types.ts";
+import { ApiError, type Activity, type ChatRequest, type FlashcardRequest, type MindMapNode, type MindMapRequest, type Profile, type QuizQuestion, type QuizRequest, type StudyItem, type SummaryOptions } from "./types.ts";
 
 const object = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -40,12 +40,7 @@ export function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-export function parseSummaryRequest(body: unknown): {
-  text: string;
-  length?: "short" | "medium" | "comprehensive";
-  difficulty?: "beginner" | "intermediate" | "advanced";
-  style?: "detailed" | "bulleted" | "cheatsheet";
-} {
+export function parseSummaryRequest(body: unknown): { text: string } & SummaryOptions {
   const input = requireObject(body);
   const text = stringField(input.text, "text", { required: true, max: 25_000 })!;
   if (text.trim().length < 20) {
@@ -72,7 +67,28 @@ export function parseSummaryRequest(body: unknown): {
     }
     style = input.style;
   }
-  return { text, length, difficulty, style };
+  let focus: SummaryOptions["focus"] = undefined;
+  if (input.focus !== undefined) {
+    if (
+      input.focus !== "standard" &&
+      input.focus !== "cornell" &&
+      input.focus !== "qa" &&
+      input.focus !== "terms" &&
+      input.focus !== "steps"
+    ) {
+      throw new ApiError(400, "INVALID_FIELD", "focus must be standard, cornell, qa, terms, or steps.");
+    }
+    focus = input.focus;
+  }
+  let language: SummaryOptions["language"] = undefined;
+  if (input.language !== undefined) {
+    if (input.language !== "standard" && input.language !== "simple" && input.language !== "academic") {
+      throw new ApiError(400, "INVALID_FIELD", "language must be standard, simple, or academic.");
+    }
+    language = input.language;
+  }
+  const includeQuestions = typeof input.includeQuestions === "boolean" ? input.includeQuestions : undefined;
+  return { text, length, difficulty, style, focus, includeQuestions, language };
 }
 
 export function parseSummaryText(body: unknown): string {

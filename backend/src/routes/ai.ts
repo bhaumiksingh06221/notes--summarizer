@@ -1,15 +1,28 @@
 import type { Express, RequestHandler } from "express";
 import type { StudyAi } from "../types.ts";
+import { GeminiStudyAi } from "../services/gemini.ts";
 import { parseChatRequest, parseFlashcardRequest, parseMindMapRequest, parseQuizRequest, parseSummaryRequest, parseTransformRequest } from "../validation.ts";
 
 export function registerAiRoutes(app: Express, ai: StudyAi, requireAuth: RequestHandler, optionalAuth?: RequestHandler): void {
   const chatAuth = optionalAuth || ((_req: any, _res: any, next: any) => next());
   const openAiAuth = optionalAuth || ((_req: any, _res: any, next: any) => next());
 
+  const resolveAi = (request: any): StudyAi => {
+    const customKey = typeof request.headers?.["x-gemini-api-key"] === "string"
+      ? request.headers["x-gemini-api-key"].trim()
+      : "";
+    if (customKey) {
+      return new GeminiStudyAi(customKey);
+    }
+    return ai;
+  };
+
   const handleSummary = async (request: any, response: any, next: any) => {
     try {
-      const { text, length, difficulty, style } = parseSummaryRequest(request.body);
-      response.json({ summary: await ai.summarize(text, { length, difficulty, style }) });
+      const { text, length, difficulty, style, focus, includeQuestions, language } = parseSummaryRequest(request.body);
+      response.json({
+        summary: await resolveAi(request).summarize(text, { length, difficulty, style, focus, includeQuestions, language }),
+      });
     } catch (error) {
       next(error);
     }
@@ -20,7 +33,7 @@ export function registerAiRoutes(app: Express, ai: StudyAi, requireAuth: Request
 
   const handleFlashcards = async (request: any, response: any, next: any) => {
     try {
-      response.json({ cards: await ai.generateFlashcards(parseFlashcardRequest(request.body)) });
+      response.json({ cards: await resolveAi(request).generateFlashcards(parseFlashcardRequest(request.body)) });
     } catch (error) {
       next(error);
     }
@@ -32,7 +45,7 @@ export function registerAiRoutes(app: Express, ai: StudyAi, requireAuth: Request
   const handleQuiz = async (request: any, response: any, next: any) => {
     try {
       const input = parseQuizRequest(request.body);
-      const questions = await ai.generateQuiz(input);
+      const questions = await resolveAi(request).generateQuiz(input);
       response.json({ questions });
     } catch (error) {
       next(error);
@@ -45,7 +58,7 @@ export function registerAiRoutes(app: Express, ai: StudyAi, requireAuth: Request
   const handleMindMap = async (request: any, response: any, next: any) => {
     try {
       const input = parseMindMapRequest(request.body);
-      const mindmap = await ai.generateMindMap(input);
+      const mindmap = await resolveAi(request).generateMindMap(input);
       response.json({ mindmap });
     } catch (error) {
       next(error);
@@ -59,7 +72,7 @@ export function registerAiRoutes(app: Express, ai: StudyAi, requireAuth: Request
   app.post("/api/ai/chat", chatAuth, async (request, response, next) => {
     try {
       const input = parseChatRequest(request.body);
-      const reply = await ai.chat(input);
+      const reply = await resolveAi(request).chat(input);
       response.json({ reply });
     } catch (error) {
       next(error);
@@ -69,7 +82,7 @@ export function registerAiRoutes(app: Express, ai: StudyAi, requireAuth: Request
   app.post("/api/ai/transform", openAiAuth, async (request, response, next) => {
     try {
       const { text, action } = parseTransformRequest(request.body);
-      const transformed = await ai.transformText(text, action);
+      const transformed = await resolveAi(request).transformText(text, action);
       response.json({ transformed });
     } catch (error) {
       next(error);

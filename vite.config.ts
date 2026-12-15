@@ -54,6 +54,8 @@ export default defineConfig({
         mindmap: path.resolve(import.meta.dirname, 'frontend/mindmap.html'),
         flashcards: path.resolve(import.meta.dirname, 'frontend/flashcards.html'),
         quiz: path.resolve(import.meta.dirname, 'frontend/quiz.html'),
+        planner: path.resolve(import.meta.dirname, 'frontend/planner.html'),
+        analytics: path.resolve(import.meta.dirname, 'frontend/analytics.html'),
         library: path.resolve(import.meta.dirname, 'frontend/library.html'),
         profile: path.resolve(import.meta.dirname, 'frontend/profile.html'),
         login: path.resolve(import.meta.dirname, 'frontend/login.html'),

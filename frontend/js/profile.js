@@ -4,6 +4,7 @@
 
 document.addEventListener("DOMContentLoaded", async () => {
   initBackendConnectionCard();
+  initGeminiKeyCard();
   initEditProfileModal();
   await window.store.ready;
   renderProfileDetails();
@@ -101,6 +102,52 @@ function initEditProfileModal() {
   }
 }
 
+
+function initGeminiKeyCard() {
+  const input = document.getElementById("input-gemini-api-key");
+  const saveBtn = document.getElementById("btn-save-gemini-key");
+  const clearBtn = document.getElementById("btn-clear-gemini-key");
+  const badge = document.getElementById("gemini-key-status-badge");
+  if (!input || !saveBtn) return;
+
+  const refreshBadge = () => {
+    const existing = (localStorage.getItem("cognistudy_gemini_key") || "").trim();
+    if (existing) {
+      input.value = existing;
+      if (badge) {
+        badge.textContent = "Custom Key Active";
+        badge.className = "badge badge-emerald";
+      }
+    } else {
+      input.value = "";
+      if (badge) {
+        badge.textContent = "Using Server / Local";
+        badge.className = "badge badge-purple";
+      }
+    }
+  };
+
+  refreshBadge();
+
+  saveBtn.addEventListener("click", () => {
+    const val = input.value.trim();
+    if (!val) {
+      window.showToast("Please enter a valid Gemini API key or click Clear.", "error");
+      return;
+    }
+    localStorage.setItem("cognistudy_gemini_key", val);
+    refreshBadge();
+    window.showToast("Personal Gemini API key saved in your browser!", "success");
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      localStorage.removeItem("cognistudy_gemini_key");
+      refreshBadge();
+      window.showToast("Personal Gemini API key cleared.", "info");
+    });
+  }
+}
 
 function initBackendConnectionCard() {
   const input = document.getElementById("input-backend-url");

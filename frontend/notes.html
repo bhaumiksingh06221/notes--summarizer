@@ -123,6 +123,8 @@
         <a href="mindmap.html" class="sidebar-item"><span>🕸</span> AI Mind Map</a>
         <a href="flashcards.html" class="sidebar-item"><span>🃏</span> Flashcards</a>
         <a href="quiz.html" class="sidebar-item"><span>🧠</span> Quizzes</a>
+        <a href="planner.html" class="sidebar-item"><span>⏱</span> Study Planner</a>
+        <a href="analytics.html" class="sidebar-item"><span>📊</span> Study Analytics</a>
         <a href="library.html?filter=favorites" class="sidebar-item"><span>⭐</span> Favorites</a>
 
         <div class="sidebar-heading">ACCOUNT & SUPPORT</div>
@@ -146,6 +148,16 @@
               <div class="tab-list">
                 <button class="tab-btn active" data-input-tab="text">Text</button>
                 <button class="tab-btn" data-input-tab="doc">Document</button>
+              </div>
+              <div class="nav-dropdown">
+                <button id="btn-sample-notes" type="button" class="btn btn-ghost btn-sm" style="border: 1px solid var(--border-subtle); color: var(--accent-cyan);">
+                  ✨ Try Sample ▼
+                </button>
+                <div id="menu-sample-notes" class="dropdown-menu right-aligned" style="width: 210px;">
+                  <button type="button" class="dropdown-item" data-sample="biology">🧬 Cellular Respiration</button>
+                  <button type="button" class="dropdown-item" data-sample="cs">💻 Operating Systems & CPU</button>
+                  <button type="button" class="dropdown-item" data-sample="history">🏛 Industrial Revolution</button>
+                </div>
               </div>
             </div>
 
@@ -175,13 +187,23 @@
             </div>
           </div>
 
-          <div style="display: flex; gap: 12px; margin-top: 24px;">
-            <button onclick="openModal('modal-notes-options')" class="btn btn-secondary" style="flex: 0 0 auto;">
-              <span>⚙</span> Options
-            </button>
-            <button id="btn-generate-notes" class="btn btn-primary" style="flex: 1;">
-              Generate Notes ✦
-            </button>
+          <div style="margin-top: 16px;">
+            <div style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.05em;">Quick Output Format</div>
+            <div id="quick-focus-pills" style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;">
+              <button type="button" class="btn btn-secondary btn-sm active" data-focus-pill="standard">📝 Standard</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-focus-pill="cornell">📑 Cornell Notes</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-focus-pill="qa">❓ Q&amp;A Guide</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-focus-pill="terms">📖 Key Terms</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-focus-pill="steps">🔢 Step-by-Step</button>
+            </div>
+            <div style="display: flex; gap: 12px;">
+              <button onclick="openModal('modal-notes-options')" class="btn btn-secondary" style="flex: 0 0 auto;">
+                <span>⚙</span> Options
+              </button>
+              <button id="btn-generate-notes" class="btn btn-primary" style="flex: 1;">
+                Generate Notes ✦
+              </button>
+            </div>
           </div>
         </div>
 
@@ -205,7 +227,11 @@
           <div id="output-result-card" style="display: none; flex: 1; flex-direction: column;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
               <div>
-                <span class="badge badge-cyan" style="margin-bottom: 4px;">GENERATED NOTE</span>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                  <span class="badge badge-cyan">GENERATED NOTE</span>
+                  <span id="ai-engine-badge" class="badge badge-purple" style="display: none;">✦ AI</span>
+                  <span id="notes-read-stats" style="font-size: 0.78rem; color: var(--text-faint);"></span>
+                </div>
                 <h2 id="generated-notes-title" style="font-size: 1.2rem; font-weight: 700; color: #fff;">Summary</h2>
               </div>
 
@@ -213,12 +239,16 @@
                 <button id="btn-ai-tools" class="btn btn-secondary btn-sm" style="border-color: var(--accent-purple); color: #c084fc;">
                   ✨ AI Tools ▼
                 </button>
-                <div id="menu-ai-tools" class="dropdown-menu right-aligned" style="width: 220px;">
+                <div id="menu-ai-tools" class="dropdown-menu right-aligned" style="width: 230px;">
                   <button class="dropdown-item" data-ai-action="shorten"><span>⚡</span> Shorten Summary</button>
                   <button class="dropdown-item" data-ai-action="expand"><span>📖</span> Extend / Deep Dive</button>
                   <button class="dropdown-item" data-ai-action="simplify"><span>🧒</span> Simplify (ELI5)</button>
                   <button class="dropdown-item" data-ai-action="bullets"><span>•</span> Format as Bullets</button>
                   <button class="dropdown-item" data-ai-action="rephrase"><span>✍</span> Rephrase Academic</button>
+                  <div class="dropdown-divider"></div>
+                  <button class="dropdown-item" data-ai-action="key-terms"><span>🔑</span> Extract Key Terms</button>
+                  <button class="dropdown-item" data-ai-action="cornell-cues"><span>📑</span> Generate Cornell Cues</button>
+                  <button class="dropdown-item" data-ai-action="checklist"><span>☑</span> Revision Checklist</button>
                 </div>
               </div>
             </div>
@@ -249,7 +279,13 @@
                   <span>📋</span> Copy
                 </button>
                 <button id="btn-download-notes" class="btn btn-secondary btn-sm">
-                  <span>📥</span> Download .txt
+                  <span>📥</span> .txt
+                </button>
+                <button id="btn-download-md" class="btn btn-secondary btn-sm">
+                  <span>📄</span> .md
+                </button>
+                <button id="btn-print-notes" class="btn btn-secondary btn-sm">
+                  <span>🖨</span> Print / PDF
                 </button>
                 <button onclick="openModal('modal-share')" class="btn btn-secondary btn-sm">
                   <span>🔗</span> Share
@@ -309,6 +345,33 @@
             <option value="bulleted">Bullet Points & Formulae</option>
             <option value="cheatsheet">Exam Cheatsheet / Rapid Recall</option>
           </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="option-focus">Study Structure</label>
+          <select id="option-focus" class="glass-select">
+            <option value="standard" selected>Standard Structured Summary</option>
+            <option value="cornell">Cornell Notes (Cues + Notes + Summary)</option>
+            <option value="qa">Q&amp;A Study Guide</option>
+            <option value="terms">Key Terms &amp; Definitions</option>
+            <option value="steps">Step-by-Step Breakdown</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="option-language">Language Tone</label>
+          <select id="option-language" class="glass-select">
+            <option value="standard" selected>Balanced Study English</option>
+            <option value="simple">Simple &amp; Easy to Read</option>
+            <option value="academic">Formal Academic Tone</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 0;">
+          <input type="checkbox" id="option-include-questions" style="width: 16px; height: 16px; accent-color: var(--accent-cyan);">
+          <label for="option-include-questions" style="font-size: 0.9rem; color: #e2e8f0; cursor: pointer;">
+            Include 3 self-check practice questions at the end
+          </label>
         </div>
       </div>
       <div class="modal-footer">

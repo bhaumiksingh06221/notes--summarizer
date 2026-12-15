@@ -1,4 +1,4 @@
-const CACHE_VERSION = "cognistudy-app-v2";
+const CACHE_VERSION = "cognistudy-app-v3";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -105,7 +105,7 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => cached);
+        .catch(() => cached || Response.error());
 
       return cached || networkFetch;
     })
