@@ -1,4 +1,4 @@
-const CACHE_VERSION = "cognistudy-app-v3";
+const CACHE_VERSION = "cognistudy-app-v4";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -25,6 +25,7 @@ const APP_SHELL_URLS = [
   "/css/components.css",
   "/css/auth.css",
   "/css/mindmap.css",
+  "/css/light-theme.css",
   "/js/config.js",
   "/js/store.js",
   "/js/app.js",
