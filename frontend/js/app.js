@@ -1027,18 +1027,21 @@ window.shareStudyContent = async function({ title = "CogniStudy AI Notes", text 
 function initAppModeUI() {
   const isNative = Boolean(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
   const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-  if (!isNative && !isStandalone) return;
+  const isFlutterApp = window.navigator.userAgent.includes("CogniStudyFlutter");
+  if (!isNative && !isStandalone && !isFlutterApp) return;
 
   document.body.classList.add("app-mode");
   if (isNative) {
     document.body.classList.add("capacitor-app");
+  } else if (isFlutterApp) {
+    document.body.classList.add("flutter-app");
   } else {
     document.body.classList.add("pwa-standalone");
   }
 
   // If native app lands on marketing index.html, route directly to dashboard or login
   const page = (window.location.pathname.split("/").pop() || "index.html").toLowerCase();
-  if (isNative && (page === "" || page === "index.html")) {
+  if ((isNative || isFlutterApp) && (page === "" || page === "index.html")) {
     const hasToken = Boolean(localStorage.getItem("cogni_session_token"));
     window.location.replace(hasToken ? "dashboard.html" : "login.html");
   }

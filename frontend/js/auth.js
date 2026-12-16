@@ -461,7 +461,7 @@ function initLoginForm() {
       window.showToast(err.message || "Sign in failed. Check credentials.", "error");
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.innerHTML = `<span>Sign In to Study Space</span><span aria-hidden="true">&rarr;</span>`;
+        submitBtn.innerHTML = `<span>Log in</span>`;
       }
     }
   });
