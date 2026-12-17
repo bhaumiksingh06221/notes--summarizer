@@ -10,6 +10,8 @@ import { registerAiRoutes } from "./routes/ai.ts";
 import { registerAuthRoutes } from "./routes/auth.ts";
 import { registerItemRoutes } from "./routes/items.ts";
 import { registerProfileRoutes } from "./routes/profile.ts";
+import { registerPlannerRoutes } from "./routes/planner.ts";
+import { registerAnalyticsRoutes } from "./routes/analytics.ts";
 
 import { securityHeaders, createRateLimiter } from "./middleware/security.ts";
 
@@ -132,6 +134,8 @@ export function createApp(options: { repository?: Repository; ai?: StudyAi } = {
   registerAiRoutes(app, ai, requireAuth, optionalAuth);
   registerItemRoutes(app, repository, requireAuth);
   registerProfileRoutes(app, repository, requireAuth);
+  registerPlannerRoutes(app, repository, requireAuth);
+  registerAnalyticsRoutes(app, repository, requireAuth);
 
   app.get("/api/bootstrap", requireAuth, async (request, response, next) => {
     try {

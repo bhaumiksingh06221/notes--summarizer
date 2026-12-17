@@ -2,6 +2,50 @@
  * CogniStudy AI - Study Planner & Pomodoro Focus Timer
  */
 
+function plannerApiBase() {
+  return window.COGNISTUDY_API_URL || "";
+}
+
+function plannerAuthHeaders() {
+  try {
+    const token = window.localStorage.getItem("cogni_session_token");
+    return token ? { Authorization: `Bearer ${token}`, "Content-Type": "application/json" } : null;
+  } catch {
+    return null;
+  }
+}
+
+async function fetchPlannerState() {
+  const headers = plannerAuthHeaders();
+  if (!headers) return null;
+  try {
+    const response = await fetch(`${plannerApiBase()}/api/planner`, { headers, credentials: "include" });
+    if (!response.ok) return null;
+    return await response.json();
+  } catch (error) {
+    console.warn("Unable to load planner data; showing local data.", error);
+    return null;
+  }
+}
+
+function syncPlannerRequest(path, options) {
+  const headers = plannerAuthHeaders();
+  if (!headers) return Promise.resolve(null);
+  return fetch(`${plannerApiBase()}${path}`, {
+    ...options,
+    headers,
+    credentials: "include",
+  }).then((response) => {
+    if (!response.ok) throw new Error(`Planner sync failed (${response.status}).`);
+    return response;
+  });
+}
+
+function reportPlannerSyncError(error) {
+  console.warn("Unable to sync planner changes.", error);
+  window.showToast("Planner changes were saved on this device but could not sync.", "error");
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   initPomodoroTimer();
   initStudyTasks();
@@ -87,10 +131,15 @@ function initPomodoroTimer() {
       if (remainingSeconds <= 0) {
         stopTimer();
         if (currentMode === "focus") {
+          const completedMins = Math.round(totalSeconds / 60);
           stats.sessions += 1;
-          stats.minutes += Math.round(totalSeconds / 60);
+          stats.minutes += completedMins;
           localStorage.setItem(statsKey, JSON.stringify(stats));
           renderStats();
+          syncPlannerRequest("/api/planner/pomodoro", {
+            method: "POST",
+            body: JSON.stringify({ minutes: completedMins }),
+          }).catch(reportPlannerSyncError);
           window.showToast("Focus session complete! Great job!", "success");
         } else {
           window.showToast("Break finished! Ready to focus again.", "info");
@@ -115,6 +164,17 @@ function initPomodoroTimer() {
 
   renderStats();
   renderTime();
+
+  fetchPlannerState().then((remote) => {
+    if (remote && remote.pomodoro) {
+      stats = {
+        sessions: Math.max(stats.sessions, Number(remote.pomodoro.sessions) || 0),
+        minutes: Math.max(stats.minutes, Number(remote.pomodoro.minutes) || 0),
+      };
+      localStorage.setItem(statsKey, JSON.stringify(stats));
+      renderStats();
+    }
+  });
 }
 
 function initStudyTasks() {
@@ -167,13 +227,17 @@ function initStudyTasks() {
         task.done = checkbox.checked;
         saveTasks();
         render();
+        syncPlannerRequest(`/api/planner/tasks/${encodeURIComponent(task.id)}`, {
+          method: "PATCH",
+          body: JSON.stringify({ done: task.done }),
+        }).catch(reportPlannerSyncError);
       });
 
       const titleSpan = document.createElement("span");
       titleSpan.textContent = task.title;
       titleSpan.style.cssText = task.done
         ? "text-decoration:line-through; color:var(--text-faint); font-size:0.92rem;"
-        : "color:#fff; font-size:0.92rem;";
+        : "color:var(--text-main); font-weight:500; font-size:0.92rem;";
 
       const badge = document.createElement("span");
       badge.className = "badge badge-purple";
@@ -191,6 +255,9 @@ function initStudyTasks() {
         tasks = tasks.filter((t) => t.id !== task.id);
         saveTasks();
         render();
+        syncPlannerRequest(`/api/planner/tasks/${encodeURIComponent(task.id)}`, {
+          method: "DELETE",
+        }).catch(reportPlannerSyncError);
       });
 
       row.appendChild(left);
@@ -204,17 +271,30 @@ function initStudyTasks() {
     e.preventDefault();
     const title = input.value.trim();
     if (!title) return;
-    tasks.unshift({
+    const newTask = {
       id: `task_${Date.now()}`,
       title,
       tag: tagSelect?.value || "Notes",
       done: false
-    });
+    };
+    tasks.unshift(newTask);
     input.value = "";
     saveTasks();
     render();
+    syncPlannerRequest("/api/planner/tasks", {
+      method: "POST",
+      body: JSON.stringify(newTask),
+    }).catch(reportPlannerSyncError);
     window.showToast("Study task added!", "success");
   });
 
   render();
+
+  fetchPlannerState().then((remote) => {
+    if (remote && Array.isArray(remote.tasks)) {
+      tasks = remote.tasks;
+      saveTasks();
+      render();
+    }
+  });
 }

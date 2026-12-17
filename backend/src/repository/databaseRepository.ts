@@ -2,6 +2,8 @@ import { randomBytes } from "node:crypto";
 import type {
   Activity,
   Notification,
+  PlannerTask,
+  PomodoroStats,
   Profile,
   PublicStudent,
   StoredStudent,
@@ -26,6 +28,8 @@ export class InMemoryRepository implements Repository {
   private items = new Map<string, Map<string, StudyItem>>();
   private activities = new Map<string, Activity[]>();
   private notifications = new Map<string, Notification[]>();
+  private plannerTasks = new Map<string, PlannerTask[]>();
+  private pomodoroStats = new Map<string, PomodoroStats>();
 
   constructor() {}
 
@@ -158,5 +162,50 @@ export class InMemoryRepository implements Repository {
     const next = (this.notifications.get(studentId) ?? []).map((notification) => ({ ...notification, read: true }));
     this.notifications.set(studentId, next);
     return this.listNotifications(studentId);
+  }
+
+  listPlannerTasks(studentId: string): PlannerTask[] {
+    return copy(this.plannerTasks.get(studentId) ?? []);
+  }
+
+  createPlannerTask(studentId: string, task: PlannerTask): PlannerTask {
+    const list = this.plannerTasks.get(studentId) ?? [];
+    const created: PlannerTask = { ...copy(task), createdAt: task.createdAt ?? Date.now() };
+    const existingIndex = list.findIndex((entry) => entry.id === task.id);
+    if (existingIndex === -1) list.unshift(created);
+    else list[existingIndex] = created;
+    this.plannerTasks.set(studentId, list);
+    return copy(created);
+  }
+
+  updatePlannerTask(studentId: string, id: string, changes: Partial<PlannerTask>): PlannerTask | undefined {
+    const list = this.plannerTasks.get(studentId) ?? [];
+    const index = list.findIndex((task) => task.id === id);
+    if (index === -1) return undefined;
+    const updated = { ...list[index], ...copy(changes), id };
+    list[index] = updated;
+    this.plannerTasks.set(studentId, list);
+    return copy(updated);
+  }
+
+  deletePlannerTask(studentId: string, id: string): boolean {
+    const list = this.plannerTasks.get(studentId) ?? [];
+    const next = list.filter((task) => task.id !== id);
+    this.plannerTasks.set(studentId, next);
+    return next.length !== list.length;
+  }
+
+  getPomodoroStats(studentId: string): PomodoroStats {
+    return copy(this.pomodoroStats.get(studentId) ?? { sessions: 0, minutes: 0 });
+  }
+
+  recordPomodoroSession(studentId: string, minutes: number): PomodoroStats {
+    const current = this.pomodoroStats.get(studentId) ?? { sessions: 0, minutes: 0 };
+    const next: PomodoroStats = {
+      sessions: current.sessions + 1,
+      minutes: current.minutes + Math.max(1, Math.round(minutes)),
+    };
+    this.pomodoroStats.set(studentId, next);
+    return copy(next);
   }
 }

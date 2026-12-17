@@ -1,6 +1,8 @@
 import type {
   Activity,
   Notification,
+  PlannerTask,
+  PomodoroStats,
   Profile,
   PublicStudent,
   StoredStudent,
@@ -27,4 +29,14 @@ export interface Repository {
   deleteActivity(studentId: string, id: string): boolean | Promise<boolean>;
   listNotifications(studentId: string): Notification[] | Promise<Notification[]>;
   markNotificationsRead(studentId: string): Notification[] | Promise<Notification[]>;
+  listPlannerTasks(studentId: string): PlannerTask[] | Promise<PlannerTask[]>;
+  createPlannerTask(studentId: string, task: PlannerTask): PlannerTask | Promise<PlannerTask>;
+  updatePlannerTask(
+    studentId: string,
+    id: string,
+    changes: Partial<PlannerTask>,
+  ): PlannerTask | undefined | Promise<PlannerTask | undefined>;
+  deletePlannerTask(studentId: string, id: string): boolean | Promise<boolean>;
+  getPomodoroStats(studentId: string): PomodoroStats | Promise<PomodoroStats>;
+  recordPomodoroSession(studentId: string, minutes: number): PomodoroStats | Promise<PomodoroStats>;
 }
