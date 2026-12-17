@@ -448,6 +448,16 @@ function initSidebar() {
   const sidebar = document.getElementById("app-sidebar");
   if (!sidebar) return;
 
+  const currentPage = window.location.pathname.split("/").pop() || "";
+  const filterParam = new URLSearchParams(window.location.search).get("filter");
+  if (currentPage === "library.html" && filterParam === "favorites") {
+    const favoritesLink = sidebar.querySelector('a.sidebar-item[href="library.html?filter=favorites"]');
+    if (favoritesLink) {
+      sidebar.querySelectorAll(".sidebar-item.active").forEach((el) => el.classList.remove("active"));
+      favoritesLink.classList.add("active");
+    }
+  }
+
   sidebar.querySelectorAll(".sidebar-item").forEach((item) => {
     const textParts = [];
     item.childNodes.forEach((node) => {

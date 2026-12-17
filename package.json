@@ -15,7 +15,7 @@
     "preview": "vite preview",
     "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
     "lint": "tsc --noEmit",
-    "test": "tsx --test backend/test/auth.test.ts backend/test/items.test.ts backend/test/planner.test.ts backend/test/ai.test.ts backend/test/profile.test.ts backend/test/database.test.ts backend/test/security.test.ts backend/test/mobile-pwa.test.ts",
+    "test": "tsx --test backend/test/auth.test.ts backend/test/items.test.ts backend/test/planner.test.ts backend/test/ai.test.ts backend/test/profile.test.ts backend/test/database.test.ts backend/test/security.test.ts backend/test/mobile-pwa.test.ts backend/test/sidebar-nav.test.ts",
     "db:status": "node scripts/db-status.mjs",
     "db:reset": "node scripts/db-status.mjs --reset"
   },
