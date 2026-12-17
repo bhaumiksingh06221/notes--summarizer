@@ -1,0 +1,843 @@
+/* ==========================================================================
+   CogniStudy AI - Landing Page Soft Multi-Pastel Enhancements
+   Loaded on index.html right after light-theme.css.
+   Harmonizes with the Warm Cream & Lavender base (#FAF9F6 / #FFFFFF / #7C73E6).
+   ========================================================================== */
+
+body.landing-page {
+  --bg-dark: #FAF9F6;
+  --bg-darker: #F4F2EC;
+  --bg-deep: #FCFBF8;
+  --bg-surface: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --bg-card-hover: #F8F7FC;
+  --border-subtle: #EAE7E1;
+  --border-light: #DCD7CE;
+  --primary-start: #7C73E6;
+  --primary-end: #8B83EC;
+  --text-main: #242938;
+  --text-secondary: #3E475C;
+  --text-muted: #64748B;
+  --text-faint: #8C95A6;
+  background-color: #FAF9F6;
+  color: #242938;
+}
+
+/* --------------------------------------------------------------------------
+   Navbar Overrides & Desktop (~1280px) Non-Overlap Spacing
+   -------------------------------------------------------------------------- */
+body.landing-page .app-navbar {
+  background: rgba(255, 255, 255, 0.92);
+  border-bottom: 1px solid #EAE7E1;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 4px 20px -2px rgba(36, 41, 56, 0.04);
+}
+
+body.landing-page .nav-container {
+  max-width: 1380px;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+
+body.landing-page .brand-logo {
+  color: #242938;
+}
+
+body.landing-page .brand-icon-wrapper {
+  background: linear-gradient(135deg, #7C73E6 0%, #8B83EC 100%);
+  box-shadow: 0 4px 12px rgba(124, 115, 230, 0.24);
+}
+
+body.landing-page .text-gradient-purple {
+  background: linear-gradient(120deg, #5B4BC4 0%, #7C73E6 60%, #9F67E8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+body.landing-page .nav-links {
+  gap: 2px;
+  flex-wrap: nowrap;
+}
+
+body.landing-page .nav-link {
+  color: #525E72;
+  border-radius: 10px;
+}
+
+body.landing-page .nav-link:hover,
+body.landing-page .nav-link.active {
+  color: #5B4BC4;
+  background: #F3F0FF;
+}
+
+body.landing-page .nav-actions {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+body.landing-page .btn-assistant-header {
+  background: linear-gradient(135deg, #F3F0FF 0%, #E6F2FF 100%);
+  border: 1px solid #DDD6FE;
+  color: #5B4BC4;
+  box-shadow: 0 2px 8px rgba(124, 115, 230, 0.1);
+}
+
+body.landing-page .btn-assistant-header:hover {
+  background: linear-gradient(135deg, #EAE3FF 0%, #D9EBFF 100%);
+  border-color: #C7BDFE;
+  color: #4B3BB4;
+}
+
+body.landing-page .cmdk-trigger-btn {
+  background: #FAF9F6;
+  border-color: #EAE7E1;
+  color: #64748B;
+}
+
+body.landing-page .cmdk-trigger-btn:hover {
+  background: #F3F0FF;
+  border-color: #DDD6FE;
+  color: #5B4BC4;
+}
+
+body.landing-page .cmdk-kbd {
+  background: #FFFFFF;
+  border-color: #E2DDD4;
+  color: #64748B;
+}
+
+body.landing-page .btn-primary {
+  background: linear-gradient(135deg, #7C73E6 0%, #8B83EC 100%);
+  border-color: transparent;
+  color: #FFFFFF;
+  box-shadow: 0 4px 14px rgba(124, 115, 230, 0.28);
+}
+
+body.landing-page .btn-primary:hover {
+  background: linear-gradient(135deg, #6A60D8 0%, #7C73E6 100%);
+  box-shadow: 0 6px 18px rgba(106, 96, 216, 0.32);
+}
+
+body.landing-page .btn-secondary {
+  background: #FFFFFF;
+  border-color: #EAE7E1;
+  color: #3E475C;
+  box-shadow: 0 2px 6px rgba(36, 41, 56, 0.04);
+}
+
+body.landing-page .btn-secondary:hover {
+  background: #F8F7FC;
+  border-color: #D5CEF7;
+  color: #242938;
+}
+
+/* Keep all 8 nav links + injected Search/AI buttons cleanly separated at 1181px–1420px (including 1280px) */
+@media (min-width: 1181px) and (max-width: 1420px) {
+  body.landing-page .nav-container {
+    padding: 0 18px;
+    gap: 10px;
+  }
+
+  body.landing-page .brand-logo {
+    font-size: 1.08rem;
+    gap: 8px;
+  }
+
+  body.landing-page .brand-icon-wrapper {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+  }
+
+  body.landing-page .nav-links {
+    gap: 1px;
+  }
+
+  body.landing-page .nav-link {
+    padding: 6px 8px;
+    font-size: 0.81rem;
+  }
+
+  body.landing-page .nav-actions {
+    gap: 6px;
+  }
+
+  body.landing-page .nav-actions .btn-sm,
+  body.landing-page .nav-actions .btn-assistant-header {
+    padding: 6px 10px;
+    font-size: 0.79rem;
+    min-height: 34px;
+  }
+
+  body.landing-page .nav-actions .cmdk-trigger-btn {
+    padding: 5px 8px;
+    font-size: 0.78rem;
+    gap: 5px;
+  }
+}
+
+@media (min-width: 1181px) and (max-width: 1340px) {
+  body.landing-page .nav-link {
+    padding: 6px 7px;
+    font-size: 0.785rem;
+  }
+
+  body.landing-page .nav-actions .ai-header-label-full {
+    display: none;
+  }
+
+  body.landing-page .nav-actions .ai-header-label-short {
+    display: inline;
+  }
+
+  body.landing-page .nav-actions .cmdk-trigger-btn > span {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Hero Section: Multi-Pastel Ambient Washes, Underline, Composer & Trust Pills
+   -------------------------------------------------------------------------- */
+body.landing-page .hero-stunning {
+  position: relative;
+  isolation: isolate;
+  min-height: auto;
+  padding: clamp(60px, 7vw, 92px) 20px clamp(60px, 7vw, 88px);
+  background-color: #FAF9F6;
+  background-image:
+    radial-gradient(ellipse 56% 52% at 14% 18%, rgba(243, 240, 255, 0.95) 0%, rgba(243, 240, 255, 0) 70%),
+    radial-gradient(ellipse 52% 48% at 86% 14%, rgba(230, 242, 255, 0.95) 0%, rgba(230, 242, 255, 0) 70%),
+    radial-gradient(ellipse 58% 46% at 52% 92%, rgba(253, 236, 228, 0.85) 0%, rgba(253, 236, 228, 0) 72%);
+  border-bottom: 1px solid #EAE7E1;
+  color: #242938;
+}
+
+.hero-pastel-washes {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.hero-wash {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(64px);
+  opacity: 0.78;
+}
+
+.hero-wash-lavender {
+  width: 440px;
+  height: 360px;
+  top: -70px;
+  left: -60px;
+  background: radial-gradient(circle, #F3F0FF 0%, rgba(243, 240, 255, 0.3) 65%, transparent 100%);
+}
+
+.hero-wash-sky {
+  width: 460px;
+  height: 360px;
+  top: -40px;
+  right: -70px;
+  background: radial-gradient(circle, #E6F2FF 0%, rgba(230, 242, 255, 0.35) 65%, transparent 100%);
+}
+
+.hero-wash-peach {
+  width: 500px;
+  height: 280px;
+  bottom: -90px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, #FDECE4 0%, rgba(253, 236, 228, 0.3) 68%, transparent 100%);
+}
+
+body.landing-page .hero-stunning-inner {
+  position: relative;
+  z-index: 5;
+}
+
+body.landing-page .hero-eyebrow-pill {
+  background: linear-gradient(135deg, #F3F0FF 0%, #E6F2FF 100%);
+  color: #5B4BC4;
+  border: 1px solid #DFD9FC;
+  box-shadow: 0 4px 14px rgba(124, 115, 230, 0.08);
+  padding: 7px 16px;
+  margin-bottom: 24px;
+}
+
+body.landing-page .hero-eyebrow-pill .dot-indicator.cyan {
+  background-color: #7C73E6;
+  box-shadow: 0 0 0 3px rgba(124, 115, 230, 0.16);
+}
+
+body.landing-page .hero-stunning-title {
+  color: #242938 !important;
+  font-size: clamp(2.35rem, 5.2vw, 4.35rem);
+  line-height: 1.07;
+  letter-spacing: -0.035em;
+}
+
+body.landing-page .hero-underline-svg {
+  display: block;
+  bottom: -10px;
+  height: 16px;
+  opacity: 0.92;
+}
+
+body.landing-page .hero-underline-path {
+  stroke-width: 5;
+  stroke-dasharray: none;
+  stroke-dashoffset: 0;
+  animation: none;
+}
+
+body.landing-page .hero-stunning-sub {
+  color: #4E586E;
+  max-width: 680px;
+}
+
+body.landing-page .hero-cta-primary {
+  background: linear-gradient(135deg, #7C73E6 0%, #8B83EC 100%);
+  color: #FFFFFF;
+  border-radius: 14px;
+  box-shadow: 0 10px 26px -6px rgba(124, 115, 230, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.landing-page .hero-cta-primary:hover {
+  background: linear-gradient(135deg, #6A60D8 0%, #7C73E6 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px -6px rgba(106, 96, 216, 0.48);
+  filter: none;
+}
+
+body.landing-page .hero-cta-secondary {
+  background: #FFFFFF;
+  border: 1px solid #EAE7E1;
+  color: #242938;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(36, 41, 56, 0.05);
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+body.landing-page .hero-cta-secondary:hover {
+  background: #F3F0FF;
+  border-color: #D5CEF7;
+  color: #5B4BC4;
+  transform: translateY(-2px);
+}
+
+/* Hero Prompt Preview Bar */
+body.landing-page .hero-composer-wrap {
+  margin-top: 36px;
+  max-width: 660px;
+}
+
+body.landing-page .hero-composer-backdrop {
+  display: block;
+  inset: -16px -40px;
+  background: radial-gradient(closest-side, rgba(226, 218, 255, 0.55), rgba(230, 242, 255, 0.38) 55%, transparent 100%);
+  filter: blur(18px);
+}
+
+body.landing-page .hero-composer-box {
+  background: #FFFFFF;
+  border: 1px solid #E6E1F4;
+  border-radius: 18px;
+  padding: 10px 10px 10px 18px;
+  box-shadow: 0 14px 34px -10px rgba(91, 75, 196, 0.14), 0 4px 12px rgba(36, 41, 56, 0.04);
+}
+
+body.landing-page .hero-composer-border {
+  display: block;
+  inset: -1.5px;
+  border-radius: 19.5px;
+  padding: 1.5px;
+  background: linear-gradient(120deg, #DCD4FF 0%, #C5E0FF 50%, #FAD5C5 100%);
+  animation: none;
+}
+
+body.landing-page .hero-composer-prompt {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+  color: #64748B;
+  font-size: 1rem;
+}
+
+body.landing-page .hero-composer-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #F3F0FF;
+  color: #5B4BC4;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-right: 10px;
+}
+
+.hero-composer-typing-wrap {
+  display: inline-flex;
+  align-items: center;
+}
+
+body.landing-page .hero-composer-prompt b {
+  color: #5B4BC4;
+  font-weight: 700;
+}
+
+body.landing-page .hero-composer-caret {
+  display: inline-block;
+  background: #7C73E6;
+  height: 18px;
+  width: 2px;
+  margin-left: 1px;
+  animation: floo-caret-blink 1s steps(1) infinite;
+}
+
+body.landing-page .hero-composer-btn {
+  background: linear-gradient(135deg, #7C73E6 0%, #8B83EC 100%);
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: 0 20px;
+  box-shadow: 0 4px 12px rgba(124, 115, 230, 0.25);
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+body.landing-page .hero-composer-btn:hover {
+  background: linear-gradient(135deg, #6A60D8 0%, #7C73E6 100%);
+  transform: translateY(-1px);
+}
+
+/* Hero Feature Highlights / Trust Pills */
+body.landing-page .hero-trust-row {
+  margin-top: 28px;
+  gap: 12px;
+}
+
+.hero-trust-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.hero-trust-mint {
+  background: #E3F5EC;
+  color: #166534;
+  border-color: #C7EBD8;
+}
+
+.hero-trust-sky {
+  background: #E6F2FF;
+  color: #075985;
+  border-color: #CAE2FC;
+}
+
+.hero-trust-lavender {
+  background: #F3F0FF;
+  color: #5B4BC4;
+  border-color: #DDD5FC;
+}
+
+/* --------------------------------------------------------------------------
+   Section Eyebrow Badges & Shared Landing Section Rhythm
+   -------------------------------------------------------------------------- */
+body.landing-page .section-block {
+  border-top-color: #EAE7E1;
+}
+
+body.landing-page .section-badge-lavender {
+  background: #F3F0FF;
+  color: #5B4BC4;
+  border: 1px solid #DFD7FD;
+}
+
+body.landing-page .section-badge-sky {
+  background: #E6F2FF;
+  color: #075985;
+  border: 1px solid #C9E2FC;
+}
+
+body.landing-page .section-badge-mint {
+  background: #E3F5EC;
+  color: #166534;
+  border: 1px solid #C5EAD6;
+}
+
+/* --------------------------------------------------------------------------
+   Features Section: 6 Distinct Soft Pastel Cards
+   -------------------------------------------------------------------------- */
+body.landing-page .feature-card-pastel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  padding: 28px;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1px solid #EAE7E1;
+  box-shadow: 0 4px 20px -2px rgba(36, 41, 56, 0.05);
+  text-decoration: none;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+body.landing-page .feature-card-pastel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--card-pastel-bar, #DDD6FE);
+  transition: height 0.22s ease;
+}
+
+body.landing-page .feature-card-pastel:hover {
+  transform: translateY(-3px);
+  border-color: var(--card-pastel-border, #D5CEF7);
+  box-shadow: 0 14px 32px -8px var(--card-pastel-shadow, rgba(91, 75, 196, 0.14));
+  background: linear-gradient(180deg, var(--card-pastel-wash, #FAF8FF) 0%, #FFFFFF 42%);
+}
+
+.feature-icon-badge {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: var(--card-pastel-bg, #F3F0FF);
+  color: var(--card-pastel-fg, #5B4BC4);
+  border: 1px solid var(--card-pastel-border, #E2DAFF);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  margin-bottom: 18px;
+  transition: transform 0.22s ease;
+}
+
+.feature-card-pastel:hover .feature-icon-badge {
+  transform: scale(1.05);
+}
+
+.feature-card-title {
+  font-size: 1.18rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  color: #242938 !important;
+}
+
+.feature-card-desc {
+  font-size: 0.93rem;
+  color: #64748B;
+  line-height: 1.62;
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+.feature-pill-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--card-pastel-bg, #F3F0FF);
+  color: var(--card-pastel-fg, #5B4BC4);
+  border: 1px solid var(--card-pastel-border, #E2DAFF);
+  font-weight: 600;
+  font-size: 0.84rem;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.feature-card-pastel:hover .feature-pill-link {
+  transform: translateX(2px);
+}
+
+/* 6 Exact Pastel Identities */
+.feature-lavender {
+  --card-pastel-bg: #F3F0FF;
+  --card-pastel-fg: #5B4BC4;
+  --card-pastel-border: #DCD4FC;
+  --card-pastel-bar: linear-gradient(90deg, #BDB3F8, #7C73E6);
+  --card-pastel-wash: rgba(243, 240, 255, 0.55);
+  --card-pastel-shadow: rgba(91, 75, 196, 0.15);
+}
+
+.feature-sky {
+  --card-pastel-bg: #E6F2FF;
+  --card-pastel-fg: #075985;
+  --card-pastel-border: #C4DFFB;
+  --card-pastel-bar: linear-gradient(90deg, #93C5FD, #38BDF8);
+  --card-pastel-wash: rgba(230, 242, 255, 0.6);
+  --card-pastel-shadow: rgba(7, 89, 133, 0.13);
+}
+
+.feature-mint {
+  --card-pastel-bg: #E3F5EC;
+  --card-pastel-fg: #166534;
+  --card-pastel-border: #BDE5D0;
+  --card-pastel-bar: linear-gradient(90deg, #86EFAC, #34D399);
+  --card-pastel-wash: rgba(227, 245, 236, 0.58);
+  --card-pastel-shadow: rgba(22, 101, 52, 0.12);
+}
+
+.feature-peach {
+  --card-pastel-bg: #FDECE4;
+  --card-pastel-fg: #9A3412;
+  --card-pastel-border: #FAD1BE;
+  --card-pastel-bar: linear-gradient(90deg, #FDBA74, #FB923C);
+  --card-pastel-wash: rgba(253, 236, 228, 0.58);
+  --card-pastel-shadow: rgba(154, 52, 18, 0.12);
+}
+
+.feature-butter {
+  --card-pastel-bg: #FEF6D8;
+  --card-pastel-fg: #92400E;
+  --card-pastel-border: #FBE4A0;
+  --card-pastel-bar: linear-gradient(90deg, #FDE047, #FBBF24);
+  --card-pastel-wash: rgba(254, 246, 216, 0.62);
+  --card-pastel-shadow: rgba(146, 64, 14, 0.12);
+}
+
+.feature-rose {
+  --card-pastel-bg: #FCE8EC;
+  --card-pastel-fg: #9F1239;
+  --card-pastel-border: #F7C6D1;
+  --card-pastel-bar: linear-gradient(90deg, #FDA4AF, #FB7185);
+  --card-pastel-wash: rgba(252, 232, 236, 0.58);
+  --card-pastel-shadow: rgba(159, 18, 57, 0.13);
+}
+
+/* --------------------------------------------------------------------------
+   How It Works: 4-Step Pastel Cards (Lavender, Sky, Mint, Peach)
+   -------------------------------------------------------------------------- */
+body.landing-page .step-card-pastel {
+  padding: 28px 22px;
+  text-align: center;
+  border-radius: 20px;
+  background: #FFFFFF;
+  border: 1px solid var(--step-border, #EAE7E1);
+  box-shadow: 0 4px 18px -2px rgba(36, 41, 56, 0.045);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+body.landing-page .step-card-pastel:hover {
+  transform: translateY(-2px);
+  background: #FFFFFF;
+  border-color: var(--step-border, #D5CEF7);
+  box-shadow: 0 12px 26px -6px var(--step-shadow, rgba(36, 41, 56, 0.1));
+}
+
+.step-number-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: var(--step-bg, #F3F0FF);
+  color: var(--step-fg, #5B4BC4);
+  border: 1px solid var(--step-border, #DFD7FD);
+  font-weight: 800;
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+
+.step-card-title {
+  font-size: 1.08rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #242938 !important;
+}
+
+.step-card-desc {
+  font-size: 0.9rem;
+  color: #64748B;
+  line-height: 1.55;
+}
+
+.step-lavender {
+  --step-bg: #F3F0FF;
+  --step-fg: #5B4BC4;
+  --step-border: #DFD7FD;
+  --step-shadow: rgba(91, 75, 196, 0.14);
+}
+
+.step-sky {
+  --step-bg: #E6F2FF;
+  --step-fg: #075985;
+  --step-border: #C8E2FC;
+  --step-shadow: rgba(7, 89, 133, 0.13);
+}
+
+.step-mint {
+  --step-bg: #E3F5EC;
+  --step-fg: #166534;
+  --step-border: #C2E9D5;
+  --step-shadow: rgba(22, 101, 52, 0.12);
+}
+
+.step-peach {
+  --step-bg: #FDECE4;
+  --step-fg: #9A3412;
+  --step-border: #FAD4C2;
+  --step-shadow: rgba(154, 52, 18, 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   FAQ Accordion: Soft Pastel States
+   -------------------------------------------------------------------------- */
+body.landing-page #faq .accordion-item {
+  background: #FFFFFF;
+  border: 1px solid #EAE7E1;
+  border-radius: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 3px 12px rgba(36, 41, 56, 0.035);
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.landing-page #faq .accordion-item:hover {
+  border-color: #D7D1F5;
+  box-shadow: 0 6px 18px rgba(91, 75, 196, 0.07);
+}
+
+body.landing-page #faq .accordion-item.open {
+  background: linear-gradient(180deg, #FAF8FF 0%, #FFFFFF 100%);
+  border-color: #CFC6FA;
+  box-shadow: 0 10px 24px -6px rgba(91, 75, 196, 0.12);
+}
+
+body.landing-page #faq .accordion-header {
+  color: #242938;
+  padding: 18px 22px;
+  gap: 16px;
+}
+
+body.landing-page #faq .accordion-header:hover {
+  color: #5B4BC4;
+}
+
+body.landing-page #faq .accordion-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #F3F0FF;
+  color: #5B4BC4;
+  font-size: 0.72rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+body.landing-page #faq .accordion-item.open .accordion-icon {
+  background: #7C73E6;
+  color: #FFFFFF;
+}
+
+body.landing-page #faq .accordion-content {
+  padding: 0 22px 20px;
+  color: #4E586E;
+}
+
+/* --------------------------------------------------------------------------
+   Bottom CTA Card: Harmonious Multi-Pastel Gradient Card
+   -------------------------------------------------------------------------- */
+.cta-section-soft {
+  text-align: center;
+}
+
+.cta-pastel-card {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(34px, 5vw, 56px) clamp(22px, 4vw, 52px);
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(243, 240, 255, 0.95) 0%, transparent 52%),
+    radial-gradient(circle at 88% 22%, rgba(230, 242, 255, 0.95) 0%, transparent 50%),
+    radial-gradient(circle at 55% 96%, rgba(253, 236, 228, 0.9) 0%, transparent 55%),
+    #FFFFFF;
+  border: 1px solid #E5E0F5;
+  box-shadow: 0 18px 44px -12px rgba(91, 75, 196, 0.14), 0 4px 16px rgba(36, 41, 56, 0.04);
+}
+
+.cta-pastel-pill {
+  background: #FFFFFF;
+  color: #5B4BC4;
+  border: 1px solid #DFD7FD;
+  box-shadow: 0 2px 8px rgba(91, 75, 196, 0.08);
+  margin-bottom: 16px;
+}
+
+body.landing-page .cta-pastel-card .text-gradient {
+  background: linear-gradient(120deg, #5B4BC4 0%, #0284C7 55%, #C02674 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.cta-actions-row {
+  display: flex;
+  gap: 14px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* --------------------------------------------------------------------------
+   Footer Warm Cream Harmonization
+   -------------------------------------------------------------------------- */
+body.landing-page .landing-footer {
+  padding: 44px 0 30px;
+  border-top: 1px solid #EAE7E1;
+  background: #F4F2EC;
+  font-size: 0.88rem;
+  color: #4E586E;
+}
+
+body.landing-page .landing-footer-brand {
+  font-weight: 700;
+  color: #242938;
+}
+
+body.landing-page .landing-footer a {
+  color: #4E586E;
+  transition: color 0.16s ease;
+}
+
+body.landing-page .landing-footer-legal a,
+body.landing-page .landing-footer-copy {
+  color: #525E72;
+}
+
+body.landing-page .landing-footer a:hover {
+  color: #5B4BC4 !important;
+}
+
+@media (max-width: 640px) {
+  body.landing-page .hero-stunning {
+    padding: 52px 16px 64px;
+  }
+
+  body.landing-page .hero-composer-box {
+    padding: 12px;
+  }
+
+  body.landing-page .hero-trust-row {
+    gap: 8px;
+  }
+
+  .hero-trust-pill {
+    font-size: 0.78rem;
+    padding: 6px 12px;
+  }
+}
