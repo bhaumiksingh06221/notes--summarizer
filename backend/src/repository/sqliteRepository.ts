@@ -5,6 +5,8 @@ import fs from "node:fs";
 import type {
   Activity,
   Notification,
+  PlannerTask,
+  PomodoroStats,
   Profile,
   PublicStudent,
   StoredStudent,
@@ -92,10 +94,27 @@ export class SqliteRepository implements Repository {
         created_at INTEGER NOT NULL
       );
 
+      CREATE TABLE IF NOT EXISTS planner_tasks (
+        id TEXT NOT NULL,
+        student_id TEXT NOT NULL,
+        title TEXT NOT NULL,
+        tag TEXT NOT NULL,
+        done INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        PRIMARY KEY (student_id, id)
+      );
+
+      CREATE TABLE IF NOT EXISTS pomodoro_stats (
+        student_id TEXT PRIMARY KEY,
+        sessions INTEGER NOT NULL DEFAULT 0,
+        minutes INTEGER NOT NULL DEFAULT 0
+      );
+
       CREATE INDEX IF NOT EXISTS idx_sessions_token ON sessions (token);
       CREATE INDEX IF NOT EXISTS idx_study_items_student ON study_items (student_id);
       CREATE INDEX IF NOT EXISTS idx_activities_student ON activities (student_id);
       CREATE INDEX IF NOT EXISTS idx_notifications_student ON notifications (student_id);
+      CREATE INDEX IF NOT EXISTS idx_planner_tasks_student ON planner_tasks (student_id);
     `);
   }
 
@@ -314,6 +333,75 @@ export class SqliteRepository implements Repository {
       "UPDATE notifications SET read = 1 WHERE student_id = ?"
     ).run(studentId);
     return this.listNotifications(studentId);
+  }
+
+  listPlannerTasks(studentId: string): PlannerTask[] {
+    if (this.memoryFallback || !this.db) return this.memoryFallback!.listPlannerTasks(studentId);
+    const rows = this.db.prepare(
+      "SELECT id, title, tag, done, created_at FROM planner_tasks WHERE student_id = ? ORDER BY created_at DESC"
+    ).all(studentId) as Array<{ id: string; title: string; tag: string; done: number; created_at: number }>;
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title,
+      tag: row.tag,
+      done: Boolean(row.done),
+      createdAt: row.created_at,
+    }));
+  }
+
+  createPlannerTask(studentId: string, task: PlannerTask): PlannerTask {
+    if (this.memoryFallback || !this.db) return this.memoryFallback!.createPlannerTask(studentId, task);
+    const createdAt = task.createdAt ?? Date.now();
+    this.db.prepare(
+      "INSERT INTO planner_tasks (id, student_id, title, tag, done, created_at) VALUES (?, ?, ?, ?, ?, ?) " +
+      "ON CONFLICT(student_id, id) DO UPDATE SET title = excluded.title, tag = excluded.tag, done = excluded.done, created_at = excluded.created_at"
+    ).run(task.id, studentId, task.title, task.tag, task.done ? 1 : 0, createdAt);
+    return { ...structuredClone(task), createdAt };
+  }
+
+  updatePlannerTask(studentId: string, id: string, changes: Partial<PlannerTask>): PlannerTask | undefined {
+    if (this.memoryFallback || !this.db) return this.memoryFallback!.updatePlannerTask(studentId, id, changes);
+    const existing = this.db.prepare(
+      "SELECT id, title, tag, done, created_at FROM planner_tasks WHERE student_id = ? AND id = ?"
+    ).get(studentId, id) as { id: string; title: string; tag: string; done: number; created_at: number } | undefined;
+    if (!existing) return undefined;
+    const updated: PlannerTask = {
+      id: existing.id,
+      title: typeof changes.title === "string" ? changes.title : existing.title,
+      tag: typeof changes.tag === "string" ? changes.tag : existing.tag,
+      done: typeof changes.done === "boolean" ? changes.done : Boolean(existing.done),
+      createdAt: existing.created_at,
+    };
+    this.db.prepare(
+      "UPDATE planner_tasks SET title = ?, tag = ?, done = ? WHERE student_id = ? AND id = ?"
+    ).run(updated.title, updated.tag, updated.done ? 1 : 0, studentId, id);
+    return updated;
+  }
+
+  deletePlannerTask(studentId: string, id: string): boolean {
+    if (this.memoryFallback || !this.db) return this.memoryFallback!.deletePlannerTask(studentId, id);
+    const result = this.db.prepare(
+      "DELETE FROM planner_tasks WHERE student_id = ? AND id = ?"
+    ).run(studentId, id);
+    return Number(result.changes) > 0;
+  }
+
+  getPomodoroStats(studentId: string): PomodoroStats {
+    if (this.memoryFallback || !this.db) return this.memoryFallback!.getPomodoroStats(studentId);
+    const row = this.db.prepare(
+      "SELECT sessions, minutes FROM pomodoro_stats WHERE student_id = ?"
+    ).get(studentId) as { sessions: number; minutes: number } | undefined;
+    return row ? { sessions: row.sessions, minutes: row.minutes } : { sessions: 0, minutes: 0 };
+  }
+
+  recordPomodoroSession(studentId: string, minutes: number): PomodoroStats {
+    if (this.memoryFallback || !this.db) return this.memoryFallback!.recordPomodoroSession(studentId, minutes);
+    const incrementMinutes = Math.max(1, Math.round(minutes));
+    this.db.prepare(
+      "INSERT INTO pomodoro_stats (student_id, sessions, minutes) VALUES (?, 1, ?) " +
+      "ON CONFLICT(student_id) DO UPDATE SET sessions = sessions + 1, minutes = minutes + excluded.minutes"
+    ).run(studentId, incrementMinutes);
+    return this.getPomodoroStats(studentId);
   }
 
   close(): void {

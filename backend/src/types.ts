@@ -51,6 +51,19 @@ export interface Notification {
   read: boolean;
 }
 
+export interface PlannerTask {
+  id: string;
+  title: string;
+  tag: string;
+  done: boolean;
+  createdAt?: number;
+}
+
+export interface PomodoroStats {
+  sessions: number;
+  minutes: number;
+}
+
 export interface StoredStudent {
   id: string;
   email: string;

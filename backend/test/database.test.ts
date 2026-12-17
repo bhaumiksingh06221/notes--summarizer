@@ -46,6 +46,13 @@ test("SqliteRepository starts clean and supports persistence and full CRUD", () 
     };
     repo1.createItem(student.id, note);
     assert.equal(repo1.listItems(student.id).length, 1);
+    repo1.createPlannerTask(student.id, {
+      id: "task-maria-1",
+      title: "Review matrix notes",
+      tag: "Notes",
+      done: false,
+    });
+    repo1.recordPomodoroSession(student.id, 25);
 
     repo1.updateItem(student.id, "note-maria-1", { isFavorite: true });
     const favorites = repo1.listItems(student.id, "favorites");
@@ -61,6 +68,14 @@ test("SqliteRepository starts clean and supports persistence and full CRUD", () 
     const persistedItems = repo2.listItems(persistedStudent.id);
     assert.equal(persistedItems.length, 1);
     assert.equal(persistedItems[0].title, "Linear Algebra & Eigenvalues");
+    const persistedTasks = repo2.listPlannerTasks(persistedStudent.id);
+    assert.equal(persistedTasks.length, 1);
+    assert.equal(persistedTasks[0].id, "task-maria-1");
+    assert.equal(persistedTasks[0].title, "Review matrix notes");
+    assert.equal(persistedTasks[0].tag, "Notes");
+    assert.equal(persistedTasks[0].done, false);
+    assert.ok(typeof persistedTasks[0].createdAt === "number");
+    assert.deepEqual(repo2.getPomodoroStats(persistedStudent.id), { sessions: 1, minutes: 25 });
 
     // 6. Delete item and session
     assert.ok(repo2.deleteItem(persistedStudent.id, "note-maria-1"));

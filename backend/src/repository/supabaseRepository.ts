@@ -3,6 +3,8 @@ import { randomBytes } from "node:crypto";
 import type {
   Activity,
   Notification,
+  PlannerTask,
+  PomodoroStats,
   Profile,
   PublicStudent,
   StoredStudent,
@@ -603,5 +605,154 @@ export class SupabaseRepository implements Repository {
       }
     }
     return this.fallback.markNotificationsRead(studentId);
+  }
+
+  async listPlannerTasks(studentId: string): Promise<PlannerTask[]> {
+    if (this.canAttemptSupabase() && this.client) {
+      try {
+        const { data, error } = await this.client
+          .from("planner_tasks")
+          .select("id, title, tag, done, created_at")
+          .eq("student_id", studentId)
+          .order("created_at", { ascending: false });
+        if (error) throw new Error(error.message);
+        this.markSuccess();
+        return (data ?? []).map((row) => ({
+          id: row.id,
+          title: row.title,
+          tag: row.tag,
+          done: Boolean(row.done),
+          createdAt: Number(row.created_at),
+        }));
+      } catch (err: unknown) {
+        this.handleFailure("listPlannerTasks", err);
+      }
+    }
+    return this.fallback.listPlannerTasks(studentId);
+  }
+
+  async createPlannerTask(studentId: string, task: PlannerTask): Promise<PlannerTask> {
+    if (this.canAttemptSupabase() && this.client) {
+      try {
+        const createdAt = task.createdAt ?? Date.now();
+        const { data, error } = await this.client
+          .from("planner_tasks")
+          .upsert({
+            id: task.id,
+            student_id: studentId,
+            title: task.title,
+            tag: task.tag,
+            done: task.done,
+            created_at: createdAt,
+          }, { onConflict: "student_id,id" })
+          .select("id, title, tag, done, created_at")
+          .single();
+        if (error) throw new Error(error.message);
+        this.markSuccess();
+        return {
+          id: data.id,
+          title: data.title,
+          tag: data.tag,
+          done: Boolean(data.done),
+          createdAt: Number(data.created_at),
+        };
+      } catch (err: unknown) {
+        this.handleFailure("createPlannerTask", err);
+      }
+    }
+    return this.fallback.createPlannerTask(studentId, task);
+  }
+
+  async updatePlannerTask(
+    studentId: string,
+    id: string,
+    changes: Partial<PlannerTask>,
+  ): Promise<PlannerTask | undefined> {
+    if (this.canAttemptSupabase() && this.client) {
+      try {
+        const updates: { title?: string; tag?: string; done?: boolean } = {};
+        if (typeof changes.title === "string") updates.title = changes.title;
+        if (typeof changes.tag === "string") updates.tag = changes.tag;
+        if (typeof changes.done === "boolean") updates.done = changes.done;
+        const { data, error } = await this.client
+          .from("planner_tasks")
+          .update(updates)
+          .eq("student_id", studentId)
+          .eq("id", id)
+          .select("id, title, tag, done, created_at")
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        this.markSuccess();
+        return data ? {
+          id: data.id,
+          title: data.title,
+          tag: data.tag,
+          done: Boolean(data.done),
+          createdAt: Number(data.created_at),
+        } : undefined;
+      } catch (err: unknown) {
+        this.handleFailure("updatePlannerTask", err);
+      }
+    }
+    return this.fallback.updatePlannerTask(studentId, id, changes);
+  }
+
+  async deletePlannerTask(studentId: string, id: string): Promise<boolean> {
+    if (this.canAttemptSupabase() && this.client) {
+      try {
+        const { data, error } = await this.client
+          .from("planner_tasks")
+          .delete()
+          .eq("student_id", studentId)
+          .eq("id", id)
+          .select("id");
+        if (error) throw new Error(error.message);
+        this.markSuccess();
+        return Boolean(data && data.length > 0);
+      } catch (err: unknown) {
+        this.handleFailure("deletePlannerTask", err);
+      }
+    }
+    return this.fallback.deletePlannerTask(studentId, id);
+  }
+
+  async getPomodoroStats(studentId: string): Promise<PomodoroStats> {
+    if (this.canAttemptSupabase() && this.client) {
+      try {
+        const { data, error } = await this.client
+          .from("pomodoro_stats")
+          .select("sessions, minutes")
+          .eq("student_id", studentId)
+          .maybeSingle();
+        if (error) throw new Error(error.message);
+        this.markSuccess();
+        return data
+          ? { sessions: Number(data.sessions), minutes: Number(data.minutes) }
+          : { sessions: 0, minutes: 0 };
+      } catch (err: unknown) {
+        this.handleFailure("getPomodoroStats", err);
+      }
+    }
+    return this.fallback.getPomodoroStats(studentId);
+  }
+
+  async recordPomodoroSession(studentId: string, minutes: number): Promise<PomodoroStats> {
+    if (this.canAttemptSupabase() && this.client) {
+      try {
+        const { data, error } = await this.client.rpc("record_pomodoro_session", {
+          p_student_id: studentId,
+          p_minutes: Math.max(1, Math.round(minutes)),
+        });
+        if (error) throw new Error(error.message);
+        this.markSuccess();
+        if (!data || typeof data.sessions !== "number" || typeof data.minutes !== "number") {
+          throw new Error("record_pomodoro_session returned invalid statistics.");
+        }
+        return { sessions: data.sessions, minutes: data.minutes };
+      } catch (err: unknown) {
+        this.handleFailure("recordPomodoroSession", err);
+      }
+    }
+    return this.fallback.recordPomodoroSession(studentId, minutes);
   }
 }
