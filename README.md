@@ -28,7 +28,7 @@
 | 📝 **AI Notes Summarizer** | Converts raw lecture text (20–25,000 chars) into clean, structured study notes via `@google/genai`. |
 | 🃏 **Active-Recall Flashcards** | Generates interactive question-and-answer flashcard decks tailored to your study material. |
 | 🧠 **AI Quiz Generator** | Builds self-testing quizzes to check comprehension and reinforce weak areas. |
-| 🕸️ **Visual Mind Maps** | Maps key concepts and relationships into structured mind-map nodes. |
+| 🕸️ **Visual and Interactive Mind Maps** | Maps key concepts and relationships into structured mind-map nodes. |
 | 🤖 **CogniStudy AI Tutor** | Context-aware AI chat assistant (`Explain Simply`, `Summarize Notes`, `Practice Questions`). |
 | 📚 **Study Vault & Dashboard** | Save, favorite, filter, and track study items, recent activity, and notifications across sessions. |
 
